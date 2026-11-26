@@ -6,6 +6,7 @@ import Reveal from "./components/reveal";
 import Portrait, { AvatarIntro } from "./components/portrait";
 import Magnetic from "./components/magnetic";
 import DotField from "./components/dot-field";
+import { btn } from "./components/ui";
 
 /** One hero word: rises in, staggered by its index. Pure CSS, so it also runs before hydration. */
 function Word({ i, children }: { i: number; children: React.ReactNode }) {
@@ -64,20 +65,14 @@ export default function Home() {
 
           <div className="flex flex-wrap items-center gap-3 motion-safe:animate-[rise_0.7s_cubic-bezier(0.2,0.7,0.2,1)_0.7s_both]">
             <Magnetic>
-              <Link
-                href="/my-work"
-                className="group inline-flex items-center gap-2 text-[14px] font-medium text-bg bg-fg rounded-full px-4 py-2 hover:opacity-85 active:scale-95 transition-[opacity,transform]"
-              >
+              <Link href="/my-work" className={btn.primary}>
                 See my work
                 <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
             </Magnetic>
 
             <Magnetic>
-              <Link
-                href="/contact"
-                className="group inline-flex items-center gap-2 text-[14px] font-medium text-fg border border-line-strong rounded-full px-4 py-2 hover:border-fg/40 active:scale-95 transition-[border-color,transform]"
-              >
+              <Link href="/contact" className={btn.secondary}>
                 Get in touch
                 <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
               </Link>

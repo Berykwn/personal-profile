@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FocusEvent, type PointerEvent } from "react";
 import { trackSpotlight } from "./spotlight";
 import Scramble from "./scramble";
+import { chip } from "./ui";
 import { WORKJOURNEY } from "../my-work/data/work-journey";
 
 const FOCUS: { title: string; body: string; skills: string[] }[] = [
@@ -221,15 +222,7 @@ export default function FocusSkills() {
                     setCard(null);
                     setPinned((p) => (p === s ? null : s));
                   }}
-                  className={`text-[13px] px-2.5 py-1 rounded-md border transition-all duration-300 cursor-pointer outline-none active:scale-95 focus-visible:ring-1 focus-visible:ring-fg/40 ${
-                    pinned === s && !activeCard
-                      ? "border-accent bg-accent text-bg"
-                      : lit
-                      ? "border-accent/50 bg-accent/[0.07] text-fg -translate-y-px"
-                      : dim
-                        ? "border-line text-subtle opacity-40"
-                        : "border-line text-fg-2 hover:border-line-strong"
-                  }`}
+                  className={chip(pinned === s && !activeCard ? "on" : lit ? "lit" : dim ? "dim" : "idle")}
                 >
                   {s}
                 </button>

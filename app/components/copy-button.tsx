@@ -26,7 +26,7 @@ export default function CopyButton({ text, label = "copy" }: { text: string; lab
       onClick={copy}
       aria-label={`Copy ${text}`}
       className={`shrink-0 text-[11.5px] font-mono border rounded-full px-2.5 py-1 transition-colors cursor-pointer ${
-        copied ? "border-fg bg-fg text-bg" : "border-line text-subtle hover:text-fg hover:border-line-strong"
+        copied ? "border-accent bg-accent text-bg" : "border-line text-subtle hover:text-fg hover:border-accent/40"
       }`}
     >
       <span aria-live="polite">{copied ? "copied ✓" : label}</span>

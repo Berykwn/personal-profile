@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { EMAIL } from "./socials";
+import { btn, chip } from "./ui";
 
 const TOPICS = ["Full-time role", "Freelance project", "Just saying hi"] as const;
 
@@ -36,9 +37,7 @@ export default function QuickMessage() {
             role="radio"
             aria-checked={topic === t}
             onClick={() => setTopic(t)}
-            className={`text-[13px] px-3 py-1.5 rounded-full border transition-all duration-200 cursor-pointer active:scale-95 ${
-              topic === t ? "border-accent bg-accent text-bg" : "border-line text-fg-2 hover:border-line-strong"
-            }`}
+            className={chip(topic === t ? "on" : "idle")}
           >
             {t}
           </button>
@@ -75,11 +74,7 @@ export default function QuickMessage() {
         <a
           href={ready ? href : undefined}
           aria-disabled={!ready}
-          className={`group inline-flex items-center gap-2 text-[14px] font-medium rounded-full px-4 py-2 transition-all duration-300 ${
-            ready
-              ? "text-bg bg-fg hover:opacity-85 active:scale-95"
-              : "text-subtle border border-line cursor-not-allowed"
-          }`}
+          className={ready ? btn.primary : btn.disabled}
         >
           Open in email app
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
