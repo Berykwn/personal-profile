@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type PointerEvent } from "react";
+import { useState, type FocusEvent, type PointerEvent } from "react";
 import { trackSpotlight } from "./spotlight";
 import { WORKJOURNEY } from "../my-work/data/work-journey";
 
@@ -57,6 +57,14 @@ const mouseOnly = (fn: () => void) => (e: PointerEvent) => {
 };
 
 /**
+ * Run `fn` only for keyboard focus. A tap also focuses the button (on Android)
+ * right before its click, which would otherwise fight the click's toggle.
+ */
+const keyboardOnly = (fn: () => void) => (e: FocusEvent<HTMLElement>) => {
+  if (e.currentTarget.matches(":focus-visible")) fn();
+};
+
+/**
  * "What I do" cards + skills, linked both ways:
  * - hover/focus/tap a card → its skills light up
  * - hover/focus a skill → the areas that use it light up
@@ -96,8 +104,9 @@ export default function FocusSkills() {
           <p id="what-i-do" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
             What I do
           </p>
-          <p className="text-[11.5px] text-subtle font-mono hidden sm:block">
-            hover a card or a skill · click a skill to pin it
+          <p className="text-[11.5px] text-subtle font-mono">
+            <span className="touch:hidden">hover a card or a skill · click a skill to pin it</span>
+            <span className="can-hover:hidden">tap a card or a skill</span>
           </p>
         </div>
 
@@ -114,10 +123,14 @@ export default function FocusSkills() {
                 onMouseMove={trackSpotlight}
                 onPointerEnter={mouseOnly(() => pickCard(i))}
                 onPointerLeave={mouseOnly(() => pickCard(null))}
-                onFocus={() => pickCard(i)}
-                onBlur={() => pickCard(null)}
-                onClick={() => pickCard(i)}
-                className={`spotlight group relative overflow-hidden flex flex-col items-start text-left rounded-lg border p-5 transition-all duration-300 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:ring-line-strong ${
+                onFocus={keyboardOnly(() => pickCard(i))}
+                onBlur={keyboardOnly(() => pickCard(null))}
+                onClick={(e) => {
+                  // Mouse already selected it on hover; touch/keyboard taps toggle.
+                  if ((e.nativeEvent as globalThis.PointerEvent).pointerType === "mouse") pickCard(i);
+                  else pickCard(card === i ? null : i);
+                }}
+                className={`spotlight group relative overflow-hidden flex flex-col items-start text-left rounded-lg border p-5 transition-all duration-300 cursor-pointer outline-none active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:ring-line-strong ${
                   on ? "border-fg/25 bg-fg/[0.025] md:-translate-y-1 shadow-sm" : "border-line hover:border-line-strong"
                 } ${dim ? "opacity-40" : ""}`}
               >
@@ -131,8 +144,29 @@ export default function FocusSkills() {
                 <h2 className="text-[15.5px] font-medium text-fg tracking-[-0.01em] mt-2 mb-2">{f.title}</h2>
                 <p className="text-[13.5px] text-muted leading-[1.65]">{f.body}</p>
                 <p className={`text-[11.5px] font-mono mt-auto pt-4 transition-colors ${on ? "text-fg" : "text-subtle"}`}>
-                  {usesSkill ? `uses ${skill}` : `${f.skills.length} skills ${card === i ? "highlighted ↓" : "→"}`}
+                  {usesSkill
+                    ? `uses ${skill}`
+                    : card === i
+                      ? `${f.skills.length} skills highlighted ↓`
+                      : `${f.skills.length} skills →`}
                 </p>
+                {/* Stacked layout: the skill list is a screen away, so show it right here. */}
+                <span
+                  className={`md:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out w-full ${
+                    card === i ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                  aria-hidden={card !== i}
+                >
+                  <span className="overflow-hidden">
+                    <span className="flex flex-wrap gap-1 pt-3">
+                      {f.skills.map((s) => (
+                        <span key={s} className="text-[11.5px] font-mono text-fg-2 border border-line rounded px-1.5 py-0.5">
+                          {s}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </span>
               </button>
             );
           })}
@@ -178,13 +212,13 @@ export default function FocusSkills() {
                   aria-pressed={pinned === s}
                   onPointerEnter={mouseOnly(() => setHoverSkill(s))}
                   onPointerLeave={mouseOnly(() => setHoverSkill(null))}
-                  onFocus={() => setHoverSkill(s)}
+                  onFocus={keyboardOnly(() => setHoverSkill(s))}
                   onBlur={() => setHoverSkill(null)}
                   onClick={() => {
                     setCard(null);
                     setPinned((p) => (p === s ? null : s));
                   }}
-                  className={`text-[13px] px-2.5 py-1 rounded-md border transition-all duration-300 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-fg/40 ${
+                  className={`text-[13px] px-2.5 py-1 rounded-md border transition-all duration-300 cursor-pointer outline-none active:scale-95 focus-visible:ring-1 focus-visible:ring-fg/40 ${
                     pinned === s && !activeCard
                       ? "border-fg bg-fg text-bg"
                       : lit

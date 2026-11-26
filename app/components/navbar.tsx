@@ -197,7 +197,7 @@ export default function Navbar() {
       {/* Mobile menu dropdown */}
       <div
         className={`md:hidden fixed top-12 left-0 right-0 z-10 bg-bg border-b border-line overflow-hidden transition-all duration-200 ${
-          open ? "max-h-48 opacity-100" : "max-h-0 opacity-0"
+          open ? "max-h-72 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
         {links.map(({ href, label }) => (
@@ -205,13 +205,25 @@ export default function Navbar() {
             key={href}
             href={href}
             onClick={() => setOpen(false)}
-            className={`flex items-center px-5 py-4 text-[14px] border-b border-line last:border-b-0 ${
+            className={`flex items-center px-5 py-4 text-[14px] border-b border-line active:bg-fg/[0.04] ${
               isActive(href) ? "text-fg font-medium" : "text-subtle"
             }`}
           >
             {label}
           </Link>
         ))}
+        {/* Touch users have no Ctrl K — give the palette a row of its own */}
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            openCommandPalette();
+          }}
+          className="w-full flex items-center justify-between px-5 py-4 text-[14px] text-subtle active:bg-fg/[0.04] cursor-pointer"
+        >
+          Quick actions
+          <span className="text-[11px] font-mono">copy email · theme · links</span>
+        </button>
       </div>
     </>
   );

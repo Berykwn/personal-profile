@@ -33,6 +33,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Devices with a real mouse vs. touch screens — hover-only reveals become
+   always-visible (or tap-driven) on touch. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+@custom-variant touch (@media not ((hover: hover) and (pointer: fine)));
+
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
@@ -82,8 +87,18 @@ body {
   );
 }
 
-.spotlight:hover::before {
-  opacity: 1;
+/* Mouse only: on touch screens :hover "sticks" after a tap and leaves a smudge. */
+@media (hover: hover) and (pointer: fine) {
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Avatar badge wave (mobile hero). */
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(16deg); }
+  20%, 40% { transform: rotate(-10deg); }
 }
 
 @keyframes palette-in {

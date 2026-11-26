@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { SOCIALS } from "./components/socials";
 import Stats from "./components/stats";
 import FocusSkills from "./components/focus-skills";
 import Reveal from "./components/reveal";
-import Portrait from "./components/portrait";
-import portrait from "../public/profile-picture.png";
+import Portrait, { AvatarIntro } from "./components/portrait";
 
 export default function Home() {
   return (
@@ -13,20 +11,8 @@ export default function Home() {
       {/* ── Hero ── */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12 lg:gap-20 items-center mb-16">
         <div>
-          <div className="flex items-center gap-3 mb-5">
-            {/* Small portrait on screens where the big one is hidden */}
-            <Image
-              src={portrait}
-              alt=""
-              width={40}
-              height={40}
-              className="lg:hidden w-10 h-10 rounded-full object-cover object-top grayscale"
-              priority
-            />
-            <p className="text-[14px] text-subtle tracking-[0.01em]">
-              Berry Kurniawan — Software Engineer
-            </p>
-          </div>
+          {/* Name line; below lg it carries a tappable avatar */}
+          <AvatarIntro />
 
           <h1 className="text-[36px] md:text-[40px] lg:text-[48px] font-light text-fg leading-[1.12] tracking-[-0.04em] mb-6">
             Code that works.

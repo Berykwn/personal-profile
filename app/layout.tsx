@@ -5,6 +5,7 @@ import Navbar from "./components/navbar";
 import SocialRail from "./components/social-rail";
 import CommandPalette from "./components/command-palette";
 import LocalTime from "./components/local-time";
+import BuiltWith from "./components/built-with";
 
 // Runs before first paint so the page never flashes the wrong theme.
 // Uses the saved choice if there is one, otherwise the OS preference.
@@ -142,13 +143,7 @@ export default function RootLayout({
               </span>
               <LocalTime />
             </span>
-            {/* Hover to reveal what the site is built with */}
-            <span className="group relative text-[11px] text-subtle cursor-default" tabIndex={0}>
-              <span className="group-hover:opacity-0 group-focus:opacity-0 transition-opacity">Made with care</span>
-              <span className="absolute right-0 top-0 whitespace-nowrap font-mono opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity">
-                Next.js · Tailwind · Framer Motion
-              </span>
-            </span>
+            <BuiltWith />
           </div>
         </footer>
       </body>
