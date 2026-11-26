@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CV_URL, ROLES } from "../components/socials";
+import { ROLES } from "../components/socials";
 import CopyButton from "../components/copy-button";
 
 export const metadata: Metadata = {
@@ -23,11 +23,6 @@ const contacts = [
     type: "LinkedIn",
     value: "linkedin.com/in/berrykwn",
     href: "https://linkedin.com/in/berrykwn",
-  },
-  {
-    type: "Resume",
-    value: "Download CV (PDF)",
-    href: CV_URL,
   },
 ];
 
@@ -69,7 +64,6 @@ export default function Contact() {
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                download={href === CV_URL ? true : undefined}
                 className="group flex flex-1 min-w-0 items-center justify-between py-4"
               >
                 <div className="flex flex-col gap-1 min-w-0 mr-4">
@@ -91,11 +85,7 @@ export default function Contact() {
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d={
-                      href === CV_URL
-                        ? "M12 4.5v15m0 0l-6-6m6 6l6-6"
-                        : "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                    }
+                    d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
                   />
                 </svg>
               </a>
@@ -105,7 +95,7 @@ export default function Contact() {
         </div>
 
         <p className="text-[12px] text-subtle font-mono mt-8">
-          // Usually respond within a day.
+          {"// Usually respond within a day."}
         </p>
       </div>
     </div>

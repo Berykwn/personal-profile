@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CV_URL, EMAIL } from "./socials";
+import { EMAIL } from "./socials";
 import { toggleTheme } from "./theme-toggle";
 
 type Command = {
@@ -10,8 +10,44 @@ type Command = {
   group: "Pages" | "Actions" | "Links";
   label: string;
   hint?: string;
-  run: () => void | Promise<void>;
+  run: (ctx: Ctx) => void | Promise<void>;
 };
+
+type Ctx = { push: (path: string) => void; flash: (msg: string) => void };
+
+// Next's router.push with a hash on the same page doesn't fire `hashchange`,
+// so announce it ourselves — the Work page listens for it.
+const goHash = (ctx: Ctx, path: string) => {
+  ctx.push(path);
+  setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 50);
+};
+
+const openTab = (url: string) => void window.open(url, "_blank", "noopener");
+
+const COMMANDS: Command[] = [
+  { id: "about", group: "Pages", label: "About", hint: "/", run: (c) => c.push("/") },
+  { id: "work", group: "Pages", label: "Work experience", hint: "/my-work", run: (c) => goHash(c, "/my-work#work") },
+  { id: "projects", group: "Pages", label: "Personal projects", hint: "/my-work", run: (c) => goHash(c, "/my-work#projects") },
+  { id: "education", group: "Pages", label: "Education", hint: "/my-work", run: (c) => goHash(c, "/my-work#education") },
+  { id: "contact", group: "Pages", label: "Contact", hint: "/contact", run: (c) => c.push("/contact") },
+  {
+    id: "email",
+    group: "Actions",
+    label: "Copy email address",
+    hint: EMAIL,
+    run: async (c) => {
+      try {
+        await navigator.clipboard.writeText(EMAIL);
+        c.flash("Email copied ✓");
+      } catch {
+        window.location.href = `mailto:${EMAIL}`;
+      }
+    },
+  },
+  { id: "theme", group: "Actions", label: "Toggle dark mode", run: toggleTheme },
+  { id: "github", group: "Links", label: "Open GitHub", hint: "github.com/berykwn", run: () => openTab("https://github.com/Berykwn") },
+  { id: "linkedin", group: "Links", label: "Open LinkedIn", hint: "linkedin.com/in/berrykwn", run: () => openTab("https://linkedin.com/in/berrykwn") },
+];
 
 const OPEN_EVENT = "open-command-palette";
 
@@ -42,43 +78,10 @@ export default function CommandPalette() {
     toastTimer.current = setTimeout(() => setToast(null), 1800);
   };
 
-  // Next's router.push with a hash on the same page doesn't fire `hashchange`,
-  // so announce it ourselves — the Work page listens for it.
-  const goHash = (path: string) => {
-    router.push(path);
-    setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 50);
-  };
-
-  const commands: Command[] = [
-    { id: "about", group: "Pages", label: "About", hint: "/", run: () => router.push("/") },
-    { id: "work", group: "Pages", label: "Work experience", hint: "/my-work", run: () => goHash("/my-work#work") },
-    { id: "projects", group: "Pages", label: "Personal projects", hint: "/my-work", run: () => goHash("/my-work#projects") },
-    { id: "education", group: "Pages", label: "Education", hint: "/my-work", run: () => goHash("/my-work#education") },
-    { id: "contact", group: "Pages", label: "Contact", hint: "/contact", run: () => router.push("/contact") },
-    {
-      id: "email",
-      group: "Actions",
-      label: "Copy email address",
-      hint: EMAIL,
-      run: async () => {
-        try {
-          await navigator.clipboard.writeText(EMAIL);
-          flash("Email copied ✓");
-        } catch {
-          window.location.href = `mailto:${EMAIL}`;
-        }
-      },
-    },
-    { id: "cv", group: "Actions", label: "Download CV", hint: "PDF", run: () => void window.open(CV_URL, "_blank", "noopener") },
-    { id: "theme", group: "Actions", label: "Toggle dark mode", run: toggleTheme },
-    { id: "github", group: "Links", label: "Open GitHub", hint: "github.com/berykwn", run: () => void window.open("https://github.com/Berykwn", "_blank", "noopener") },
-    { id: "linkedin", group: "Links", label: "Open LinkedIn", hint: "linkedin.com/in/berrykwn", run: () => void window.open("https://linkedin.com/in/berrykwn", "_blank", "noopener") },
-  ];
-
   const q = query.trim().toLowerCase();
   const results = q
-    ? commands.filter((c) => `${c.label} ${c.hint ?? ""} ${c.group}`.toLowerCase().includes(q))
-    : commands;
+    ? COMMANDS.filter((c) => `${c.label} ${c.hint ?? ""} ${c.group}`.toLowerCase().includes(q))
+    : COMMANDS;
 
   const show = useCallback(() => {
     returnFocus.current = document.activeElement as HTMLElement | null;
@@ -132,7 +135,7 @@ export default function CommandPalette() {
   function run(cmd: Command | undefined) {
     if (!cmd) return;
     setOpen(false);
-    void cmd.run();
+    void cmd.run({ push: router.push, flash });
   }
 
   function onInputKey(e: React.KeyboardEvent<HTMLInputElement>) {

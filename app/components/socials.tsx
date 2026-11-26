@@ -1,8 +1,5 @@
 export const EMAIL = "berykurniawan22@gmail.com";
 
-/** CV served from /public. */
-export const CV_URL = "/Berry-Kurniawan-CV.pdf";
-
 /** Roles Berry has held or is open to (shown on Home and Contact). */
 export const ROLES = [
   "Software Engineer",

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CV_URL, SOCIALS } from "./components/socials";
+import { SOCIALS } from "./components/socials";
 import Stats from "./components/stats";
 import FocusSkills from "./components/focus-skills";
 import Reveal from "./components/reveal";
@@ -56,14 +56,13 @@ export default function Home() {
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
             </Link>
 
-            <a
-              href={CV_URL}
-              download
+            <Link
+              href="/contact"
               className="group inline-flex items-center gap-2 text-[14px] font-medium text-fg border border-line-strong rounded-full px-4 py-2 hover:border-fg/40 transition-colors"
             >
-              Download CV
-              <span aria-hidden="true" className="transition-transform group-hover:translate-y-0.5">↓</span>
-            </a>
+              Get in touch
+              <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+            </Link>
 
             {/* Social links (on xl+ screens these live in the left rail) */}
             <div className="flex items-center gap-5 ml-3 xl:hidden">

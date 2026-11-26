@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import ThemeToggle from "./theme-toggle";
 import { openCommandPalette } from "./command-palette";
-import { CV_URL, ROLES } from "./socials";
+import { ROLES } from "./socials";
+
+const noopSubscribe = () => () => {};
 
 const links = [
   { href: "/", label: "About" },
@@ -76,12 +78,17 @@ function OpenToWork({ compact = false }: { compact?: boolean }) {
             ))}
           </ul>
           <div className="flex items-center gap-4 pt-3 border-t border-line text-[12.5px]">
-            <a href={CV_URL} download className="text-fg hover:underline underline-offset-4">
-              Download CV ↓
-            </a>
-            <Link href="/contact" onClick={() => setOpen(false)} className="text-muted hover:text-fg">
-              Contact →
+            <Link href="/contact" onClick={() => setOpen(false)} className="text-fg hover:underline underline-offset-4">
+              Get in touch →
             </Link>
+            <a
+              href="https://linkedin.com/in/berrykwn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted hover:text-fg"
+            >
+              LinkedIn ↗
+            </a>
           </div>
         </div>
       </div>
@@ -92,13 +99,13 @@ function OpenToWork({ compact = false }: { compact?: boolean }) {
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [shortcut, setShortcut] = useState("Ctrl K");
+  const shortcut = useSyncExternalStore(
+    noopSubscribe,
+    () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"),
+    () => "Ctrl K"
+  );
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
-
-  useEffect(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setShortcut("⌘K");
-  }, []);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
