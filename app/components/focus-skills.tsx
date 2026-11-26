@@ -210,6 +210,8 @@ export default function FocusSkills() {
                 <button
                   type="button"
                   aria-pressed={pinned === s}
+                  // When a card lights its skills, they come on in a quick wave.
+                  style={{ transitionDelay: lit && activeCard ? `${activeCard.skills.indexOf(s) * 35}ms` : "0ms" }}
                   onPointerEnter={mouseOnly(() => setHoverSkill(s))}
                   onPointerLeave={mouseOnly(() => setHoverSkill(null))}
                   onFocus={keyboardOnly(() => setHoverSkill(s))}

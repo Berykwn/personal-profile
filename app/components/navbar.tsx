@@ -99,6 +99,7 @@ function OpenToWork({ compact = false }: { compact?: boolean }) {
 export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
   const shortcut = useSyncExternalStore(
     noopSubscribe,
     () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"),
@@ -124,17 +125,35 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden md:flex">
+          {/* A soft pill slides between hovered links; a line marks the current page */}
+          <div className="hidden md:flex self-stretch items-center" onMouseLeave={() => setHovered(null)}>
             {links.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className={`text-[12.5px] px-3 py-1.5 rounded transition-colors ${
+                onMouseEnter={() => setHovered(href)}
+                className={`relative isolate text-[12.5px] px-3 py-1.5 rounded-md transition-colors ${
                   isActive(href)
                     ? "text-fg font-medium"
                     : "text-subtle hover:text-fg"
                 }`}
               >
+                {hovered === href && (
+                  <motion.span
+                    layoutId="nav-hover"
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-md bg-fg/[0.06]"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                {isActive(href) && (
+                  <motion.span
+                    layoutId="nav-active"
+                    aria-hidden="true"
+                    className="absolute left-3 right-3 -bottom-[9px] h-px bg-fg"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
                 {label}
               </Link>
             ))}

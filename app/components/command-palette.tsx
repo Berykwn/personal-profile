@@ -44,7 +44,7 @@ const COMMANDS: Command[] = [
       }
     },
   },
-  { id: "theme", group: "Actions", label: "Toggle dark mode", run: toggleTheme },
+  { id: "theme", group: "Actions", label: "Toggle dark mode", run: () => toggleTheme() },
   { id: "github", group: "Links", label: "Open GitHub", hint: "github.com/berykwn", run: () => openTab("https://github.com/Berykwn") },
   { id: "linkedin", group: "Links", label: "Open LinkedIn", hint: "linkedin.com/in/berrykwn", run: () => openTab("https://linkedin.com/in/berrykwn") },
 ];
