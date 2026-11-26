@@ -27,6 +27,8 @@ export default function DotField({ className = "" }: { className?: string }) {
     let rect = canvas.getBoundingClientRect();
     const readFg = () => getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#171717";
     let fg = readFg();
+    const readAccent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || fg;
+    let accent = readAccent();
 
     // Pointer, smoothed; `power` fades the effect in/out as the cursor comes and goes.
     const p = { x: -9999, y: -9999, tx: -9999, ty: -9999, power: 0, target: 0 };
@@ -69,7 +71,9 @@ export default function DotField({ className = "" }: { className?: string }) {
             }
           }
 
-          ctx.globalAlpha = 0.13 + lift * 0.5;
+          // Dots the cursor/ripple is touching pick up the accent.
+          ctx.fillStyle = lift > 0.25 ? accent : fg;
+          ctx.globalAlpha = 0.13 + lift * 0.55;
           ctx.beginPath();
           ctx.arc(x + dx, y + dy, 0.85 + lift * 1.3, 0, Math.PI * 2);
           ctx.fill();
@@ -125,6 +129,7 @@ export default function DotField({ className = "" }: { className?: string }) {
 
     const themeWatch = new MutationObserver(() => {
       fg = readFg();
+      accent = readAccent();
       draw(performance.now());
     });
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });

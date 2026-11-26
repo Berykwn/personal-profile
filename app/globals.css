@@ -14,7 +14,9 @@
   --faint: #d4d4d4;
   --line: rgb(0 0 0 / 0.06);
   --line-strong: rgb(0 0 0 / 0.1);
-  --accent: #3b82f6;
+  /* Accent: muted teal taken from the portrait's background. Used sparingly —
+     active states, highlights, and small marks only. 5.6:1 on white. */
+  --accent: #2b6f7e;
   color-scheme: light;
 }
 
@@ -27,7 +29,7 @@
   --faint: #4a4a4a;
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
-  --accent: #60a5fa;
+  --accent: #6fb7c6;
   color-scheme: dark;
 }
 
@@ -59,7 +61,7 @@ body {
 
 /* Monochrome text selection. */
 ::selection {
-  background: var(--fg);
+  background: var(--accent);
   color: var(--bg);
 }
 

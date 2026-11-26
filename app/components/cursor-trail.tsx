@@ -35,8 +35,13 @@ export default function CursorTrail() {
 
     // Follow the theme: read --fg whenever the `dark` class flips.
     const readFg = () => getComputedStyle(document.documentElement).getPropertyValue("--fg").trim() || "#171717";
+    const readAccent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || fg;
     let fg = readFg();
-    const themeWatch = new MutationObserver(() => (fg = readFg()));
+    let accent = readAccent();
+    const themeWatch = new MutationObserver(() => {
+      fg = readFg();
+      accent = readAccent();
+    });
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     const pts: { x: number; y: number; t: number }[] = [];
@@ -95,10 +100,13 @@ export default function CursorTrail() {
       if (ring.alpha > 0.01) {
         ctx.beginPath();
         ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
-        ctx.globalAlpha = ring.alpha * ring.fill * 0.06;
-        ctx.fillStyle = fg;
+        // Over something clickable the ring takes the accent color.
+        const c = ring.fill > 0.5 ? accent : fg;
+        ctx.globalAlpha = ring.alpha * ring.fill * 0.1;
+        ctx.fillStyle = c;
         ctx.fill();
-        ctx.globalAlpha = ring.alpha * (0.35 - ring.fill * 0.15);
+        ctx.globalAlpha = ring.alpha * (0.35 + ring.fill * 0.25);
+        ctx.strokeStyle = c;
         ctx.lineWidth = 1;
         ctx.stroke();
       }

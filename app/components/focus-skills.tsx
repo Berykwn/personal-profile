@@ -137,7 +137,7 @@ export default function FocusSkills() {
               >
                 <span
                   className={`absolute left-0 top-0 h-[2px] transition-all duration-500 ease-out ${
-                    on ? "w-full bg-fg" : "w-10 bg-faint"
+                    on ? "w-full bg-accent" : "w-10 bg-faint"
                   }`}
                   aria-hidden="true"
                 />
@@ -184,7 +184,7 @@ export default function FocusSkills() {
             {skill && rolesUsing(skill) > 0 && (
               <Link
                 href={`/my-work#skill=${encodeURIComponent(roleTag(skill))}`}
-                className="text-fg underline underline-offset-4 decoration-fg/30 hover:decoration-fg"
+                className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent"
               >
                 see {rolesUsing(skill)} {rolesUsing(skill) === 1 ? "role" : "roles"} →
               </Link>
@@ -223,9 +223,9 @@ export default function FocusSkills() {
                   }}
                   className={`text-[13px] px-2.5 py-1 rounded-md border transition-all duration-300 cursor-pointer outline-none active:scale-95 focus-visible:ring-1 focus-visible:ring-fg/40 ${
                     pinned === s && !activeCard
-                      ? "border-fg bg-fg text-bg"
+                      ? "border-accent bg-accent text-bg"
                       : lit
-                      ? "border-fg/40 bg-fg/[0.05] text-fg -translate-y-px"
+                      ? "border-accent/50 bg-accent/[0.07] text-fg -translate-y-px"
                       : dim
                         ? "border-line text-subtle opacity-40"
                         : "border-line text-fg-2 hover:border-line-strong"

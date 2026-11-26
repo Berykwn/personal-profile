@@ -18,10 +18,10 @@ function TimelineDot({ current }: { current: boolean }) {
   const on = passed || current;
   return (
     <span ref={ref} className="relative flex w-1.5 h-1.5 shrink-0" aria-hidden="true">
-      {current && <span className="absolute inset-0 rounded-full bg-fg/40 motion-safe:animate-ping" />}
+      {current && <span className="absolute inset-0 rounded-full bg-accent/50 motion-safe:animate-ping" />}
       <span
         className={`relative w-1.5 h-1.5 rounded-full border transition-all duration-500 ${
-          on ? "bg-fg border-fg scale-100" : "bg-bg border-faint scale-75"
+          current ? "bg-accent border-accent" : on ? "bg-fg border-fg scale-100" : "bg-bg border-faint scale-75"
         } ${passed && !current ? "motion-safe:animate-[dot-pop_0.5s_ease-out]" : ""}`}
       />
     </span>
@@ -135,7 +135,7 @@ export default function MyWork() {
               {tab === t && (
                 <motion.span
                   layoutId="tab-underline"
-                  className="absolute left-0 right-0 -bottom-px h-[1.5px] bg-fg"
+                  className="absolute left-0 right-0 -bottom-px h-[1.5px] bg-accent"
                   transition={{ type: "spring", stiffness: 500, damping: 40 }}
                 />
               )}
@@ -160,7 +160,7 @@ export default function MyWork() {
           <div className="min-h-[28px] mb-2 flex items-center" aria-live="polite">
             {filter ? (
               <p className="text-[12px] font-mono text-fg-2">
-                {matches} of {WORKJOURNEY.length} roles used <span className="text-fg">{filter}</span>
+                {matches} of {WORKJOURNEY.length} roles used <span className="text-accent">{filter}</span>
                 <button
                   type="button"
                   onClick={() => setFilter(null)}
@@ -180,7 +180,7 @@ export default function MyWork() {
             <motion.span
               aria-hidden="true"
               style={{ scaleY: reduce ? 1 : railFill }}
-              className="absolute left-[2.5px] top-8 bottom-8 w-px bg-fg/50 origin-top"
+              className="absolute left-[2.5px] top-8 bottom-8 w-px bg-accent/70 origin-top"
             />
             {WORKJOURNEY.map((job, i) => {
               const isOpen = open.has(i);
@@ -270,7 +270,7 @@ export default function MyWork() {
                             title={active ? "Clear filter" : `Show roles that used ${skill}`}
                             className={`${tagClass} cursor-pointer ${
                               active
-                                ? "border-fg bg-fg text-bg"
+                                ? "border-accent bg-accent text-bg"
                                 : "border-line-strong text-muted hover:text-fg hover:border-fg/40"
                             }`}
                           >

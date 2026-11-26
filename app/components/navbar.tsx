@@ -150,7 +150,7 @@ export default function Navbar() {
                   <motion.span
                     layoutId="nav-active"
                     aria-hidden="true"
-                    className="absolute left-3 right-3 -bottom-[9px] h-px bg-fg"
+                    className="absolute left-3 right-3 -bottom-[9px] h-[1.5px] bg-accent"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -209,7 +209,7 @@ export default function Navbar() {
         <motion.div
           aria-hidden="true"
           style={{ scaleX: progress }}
-          className="absolute left-0 right-0 -bottom-px h-px bg-fg/50 origin-left"
+          className="absolute left-0 right-0 -bottom-px h-px bg-accent/70 origin-left"
         />
       </nav>
 

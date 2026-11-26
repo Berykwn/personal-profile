@@ -27,7 +27,7 @@ export default function BackToTop() {
           cy="20"
           r="19"
           fill="none"
-          stroke="currentColor"
+          stroke="var(--accent)"
           strokeWidth="1.5"
           style={{ pathLength: scrollYProgress }}
         />

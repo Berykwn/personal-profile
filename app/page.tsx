@@ -44,7 +44,7 @@ export default function Home() {
                 {/* Thin underline that draws itself once the words are in */}
                 <span
                   aria-hidden="true"
-                  className="absolute left-0 right-[0.2em] -bottom-0.5 h-[2px] bg-fg origin-left motion-safe:animate-[draw_0.7s_cubic-bezier(0.6,0,0.2,1)_1.05s_both]"
+                  className="absolute left-0 right-[0.2em] -bottom-0.5 h-[2px] bg-accent origin-left motion-safe:animate-[draw_0.7s_cubic-bezier(0.6,0,0.2,1)_1.05s_both]"
                 />
               </strong>
             </Word>
@@ -55,7 +55,7 @@ export default function Home() {
             building IBM Maximo solutions at{" "}
             <Link
               href="/my-work#priamanaya"
-              className="text-fg underline underline-offset-[3px] decoration-fg/20 hover:decoration-fg transition-[text-decoration-color]"
+              className="text-fg underline underline-offset-[3px] decoration-accent/40 hover:decoration-accent transition-[text-decoration-color]"
             >
               PT Priamanaya Energi
             </Link>

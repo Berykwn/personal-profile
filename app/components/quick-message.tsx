@@ -20,7 +20,7 @@ export default function QuickMessage() {
   const ready = message.trim().length > 0;
 
   const field =
-    "w-full bg-transparent border border-line rounded-md px-3 py-2.5 text-[14px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-fg/40";
+    "w-full bg-transparent border border-line rounded-md px-3 py-2.5 text-[14px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60";
 
   return (
     <section aria-labelledby="quick-note" className="mt-14">
@@ -37,7 +37,7 @@ export default function QuickMessage() {
             aria-checked={topic === t}
             onClick={() => setTopic(t)}
             className={`text-[13px] px-3 py-1.5 rounded-full border transition-all duration-200 cursor-pointer active:scale-95 ${
-              topic === t ? "border-fg bg-fg text-bg" : "border-line text-fg-2 hover:border-line-strong"
+              topic === t ? "border-accent bg-accent text-bg" : "border-line text-fg-2 hover:border-line-strong"
             }`}
           >
             {t}
