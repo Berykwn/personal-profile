@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import Scramble from "./components/scramble";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -10,7 +11,7 @@ export default function NotFound() {
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-20 md:py-28">
       <div className="max-w-lg">
         <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-3">
-          Error 404
+          <Scramble text="Error 404" />
         </p>
 
         <h1 className="text-[32px] md:text-[40px] font-light text-fg tracking-[-0.04em] leading-[1.12] mb-4">

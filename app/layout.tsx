@@ -7,6 +7,7 @@ import CommandPalette from "./components/command-palette";
 import LocalTime from "./components/local-time";
 import BuiltWith from "./components/built-with";
 import CursorTrail from "./components/cursor-trail";
+import BackToTop from "./components/back-to-top";
 
 // Runs before first paint so the page never flashes the wrong theme.
 // Uses the saved choice if there is one, otherwise the OS preference.
@@ -136,6 +137,7 @@ export default function RootLayout({
         <SocialRail />
         <CommandPalette />
         <CursorTrail />
+        <BackToTop />
         <main className="min-h-[calc(100vh-48px-53px)]">{children}</main>
         <footer className="border-t border-line py-4">
           <div className="max-w-5xl mx-auto px-5 md:px-8 flex flex-wrap justify-between items-center gap-x-6 gap-y-1">

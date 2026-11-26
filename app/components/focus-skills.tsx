@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FocusEvent, type PointerEvent } from "react";
 import { trackSpotlight } from "./spotlight";
+import Scramble from "./scramble";
 import { WORKJOURNEY } from "../my-work/data/work-journey";
 
 const FOCUS: { title: string; body: string; skills: string[] }[] = [
@@ -102,7 +103,7 @@ export default function FocusSkills() {
       <section className="mb-16" aria-labelledby="what-i-do">
         <div className="flex items-baseline justify-between gap-4 mb-3">
           <p id="what-i-do" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
-            What I do
+            <Scramble text="What I do" />
           </p>
           <p className="text-[11.5px] text-subtle font-mono">
             <span className="touch:hidden">hover a card or a skill · click a skill to pin it</span>
@@ -176,7 +177,7 @@ export default function FocusSkills() {
       <section aria-labelledby="skills">
         <div className="flex items-baseline justify-between gap-4 mb-3 min-h-[18px]">
           <p id="skills" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
-            Skills
+            <Scramble text="Skills" />
           </p>
           <p aria-live="polite" className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11.5px] font-mono text-fg-2 text-right">
             {caption}

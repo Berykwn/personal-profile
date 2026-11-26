@@ -1,14 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { WORKJOURNEY } from "./data/work-journey";
 import { PROJECTS } from "./data/projects";
 import { EDUCATION } from "./data/education";
 import { trackSpotlight } from "../components/spotlight";
+import Scramble from "../components/scramble";
 
 const TABS = ["work", "projects", "education"] as const;
 type Tab = (typeof TABS)[number];
+
+/** Timeline dot: hollow until scrolled past, then filled (with a pop). */
+function TimelineDot({ current }: { current: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const passed = useInView(ref, { once: true, margin: "0px 0px -25% 0px" });
+  const on = passed || current;
+  return (
+    <span ref={ref} className="relative flex w-1.5 h-1.5 shrink-0" aria-hidden="true">
+      {current && <span className="absolute inset-0 rounded-full bg-fg/40 motion-safe:animate-ping" />}
+      <span
+        className={`relative w-1.5 h-1.5 rounded-full border transition-all duration-500 ${
+          on ? "bg-fg border-fg scale-100" : "bg-bg border-faint scale-75"
+        } ${passed && !current ? "motion-safe:animate-[dot-pop_0.5s_ease-out]" : ""}`}
+      />
+    </span>
+  );
+}
 
 const tagClass =
   "text-[11px] font-mono border px-[7px] py-[2px] rounded-[3px] transition-colors";
@@ -20,6 +38,12 @@ export default function MyWork() {
   const reduce = useReducedMotion();
 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const timelineRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress: timelineProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 60%"],
+  });
+  const railFill = useSpring(timelineProgress, { stiffness: 120, damping: 30 });
 
   // Deep links: #work, #projects, #education, #skill=<tag> (filters roles),
   // #<job id> (opens and scrolls to that role).
@@ -80,7 +104,7 @@ export default function MyWork() {
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-16">
       <div className="mb-10 md:mb-12">
         <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-2">
-          Experience
+          <Scramble text="Experience" />
         </p>
         <h1 className="text-[24px] md:text-[28px] font-light text-fg tracking-[-0.03em]">
           Things I&apos;ve been trusted with.
@@ -150,7 +174,14 @@ export default function MyWork() {
             )}
           </div>
 
-          <ol>
+          <ol ref={timelineRef} className="relative">
+            {/* Rail through the dots; fills as you scroll down the roles */}
+            <span aria-hidden="true" className="absolute left-[2.5px] top-8 bottom-8 w-px bg-line" />
+            <motion.span
+              aria-hidden="true"
+              style={{ scaleY: reduce ? 1 : railFill }}
+              className="absolute left-[2.5px] top-8 bottom-8 w-px bg-fg/50 origin-top"
+            />
             {WORKJOURNEY.map((job, i) => {
               const isOpen = open.has(i);
               const dim = filter !== null && !job.skills.includes(filter);
@@ -165,12 +196,7 @@ export default function MyWork() {
                   {/* Period + Company */}
                   <div className="flex items-baseline gap-3 md:flex-col md:gap-0.5 md:pt-0.5">
                     <span className="flex items-center gap-2 text-[12px] text-subtle font-mono leading-[1.5]">
-                      <span className="relative flex w-1.5 h-1.5 shrink-0" aria-hidden="true">
-                        {i === 0 && (
-                          <span className="absolute inset-0 rounded-full bg-fg/40 motion-safe:animate-ping" />
-                        )}
-                        <span className={`relative w-1.5 h-1.5 rounded-full ${i === 0 ? "bg-fg" : "bg-faint"}`} />
-                      </span>
+                      <TimelineDot current={i === 0} />
                       {job.period[0]} – {job.period[1]}
                     </span>
                     <span className="text-[12.5px] text-subtle md:pl-3.5">{job.company}</span>

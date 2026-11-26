@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ROLES } from "../components/socials";
 import CopyButton from "../components/copy-button";
+import Scramble from "../components/scramble";
+import QuickMessage from "../components/quick-message";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -31,7 +33,7 @@ export default function Contact() {
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-16">
       <div className="max-w-lg">
         <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-3">
-          Contact
+          <Scramble text="Contact" />
         </p>
 
         <h1 className="text-[26px] md:text-[32px] font-light text-fg tracking-[-0.04em] leading-[1.15] mb-4">
@@ -97,6 +99,8 @@ export default function Contact() {
         <p className="text-[12px] text-subtle font-mono mt-8">
           {"// Usually respond within a day."}
         </p>
+
+        <QuickMessage />
       </div>
     </div>
   );

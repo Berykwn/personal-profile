@@ -5,6 +5,7 @@ import FocusSkills from "./components/focus-skills";
 import Reveal from "./components/reveal";
 import Portrait, { AvatarIntro } from "./components/portrait";
 import Magnetic from "./components/magnetic";
+import DotField from "./components/dot-field";
 
 /** One hero word: rises in, staggered by its index. Pure CSS, so it also runs before hydration. */
 function Word({ i, children }: { i: number; children: React.ReactNode }) {
@@ -23,7 +24,9 @@ export default function Home() {
   return (
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-16">
       {/* ── Hero ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12 lg:gap-20 items-center mb-16">
+      <div className="relative isolate grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-12 lg:gap-20 items-center mb-16">
+        {/* Interactive dot grid, faded out at the edges */}
+        <DotField className="absolute -z-10 -inset-x-5 md:-inset-x-8 -top-12 md:-top-16 -bottom-8 w-[calc(100%+40px)] md:w-[calc(100%+64px)] h-[calc(100%+80px)] md:h-[calc(100%+96px)] [mask-image:radial-gradient(ellipse_70%_75%_at_45%_45%,black_20%,transparent_80%)]" />
         <div>
           {/* Name line; below lg it carries a tappable avatar */}
           <AvatarIntro />
