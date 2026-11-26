@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { WORKJOURNEY } from "./data/work-journey";
 import { PROJECTS } from "./data/projects";
+import { EDUCATION } from "./data/education";
 import { trackSpotlight } from "../components/spotlight";
 
-const TABS = ["work", "projects"] as const;
+const TABS = ["work", "projects", "education"] as const;
 type Tab = (typeof TABS)[number];
 
 const tagClass =
@@ -18,12 +19,20 @@ export default function MyWork() {
   const [filter, setFilter] = useState<string | null>(null);
   const reduce = useReducedMotion();
 
-  // Deep links: /my-work#projects, /my-work#work, /my-work#<job id> (opens and scrolls to it).
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Deep links: #work, #projects, #education, #skill=<tag> (filters roles),
+  // #<job id> (opens and scrolls to that role).
   useEffect(() => {
     const applyHash = () => {
       const hash = decodeURIComponent(window.location.hash.slice(1));
       if (!hash) return;
-      if (hash === "projects" || hash === "work") {
+      if (hash.startsWith("skill=")) {
+        setTab("work");
+        setFilter(hash.slice("skill=".length));
+        return;
+      }
+      if (hash === "projects" || hash === "work" || hash === "education") {
         setTab(hash);
         return;
       }
@@ -39,6 +48,22 @@ export default function MyWork() {
     window.addEventListener("hashchange", applyHash);
     return () => window.removeEventListener("hashchange", applyHash);
   }, [reduce]);
+
+  // Switch tab and reflect it in the URL so the view can be shared.
+  const selectTab = (t: Tab) => {
+    setTab(t);
+    history.replaceState(null, "", `#${t}`);
+  };
+
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    const i = TABS.indexOf(tab);
+    const next = (i + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+    selectTab(TABS[next]);
+    tabRefs.current[next]?.focus();
+  };
 
   const toggle = (i: number) =>
     setOpen((prev) => {
@@ -64,20 +89,24 @@ export default function MyWork() {
 
       {/* Tab bar + work controls */}
       <div className="flex items-end justify-between border-b border-line mb-6">
-        <div role="tablist" className="flex">
-          {TABS.map((t) => (
+        <div role="tablist" aria-label="Experience sections" className="flex" onKeyDown={onTabKey}>
+          {TABS.map((t, i) => (
             <button
               key={t}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
               role="tab"
               aria-selected={tab === t}
-              onClick={() => setTab(t)}
-              className={`relative text-[12px] font-mono uppercase tracking-[0.08em] pb-3 mr-7 transition-colors duration-150 cursor-pointer ${
+              tabIndex={tab === t ? 0 : -1}
+              onClick={() => selectTab(t)}
+              className={`relative text-[12px] font-mono uppercase tracking-[0.08em] pb-3 mr-5 sm:mr-7 transition-colors duration-150 cursor-pointer ${
                 tab === t ? "text-fg" : "text-subtle hover:text-fg-2"
               }`}
             >
               {t}
               <span className="ml-1.5 text-faint">
-                {t === "work" ? WORKJOURNEY.length : PROJECTS.length}
+                {t === "work" ? WORKJOURNEY.length : t === "projects" ? PROJECTS.length : EDUCATION.length}
               </span>
               {tab === t && (
                 <motion.span
@@ -94,7 +123,7 @@ export default function MyWork() {
           <button
             type="button"
             onClick={() => setOpen(allOpen ? new Set() : new Set(WORKJOURNEY.map((_, i) => i)))}
-            className="text-[11.5px] font-mono text-subtle hover:text-fg transition-colors pb-3 cursor-pointer"
+            className="hidden sm:block text-[11.5px] font-mono text-subtle hover:text-fg transition-colors pb-3 cursor-pointer"
           >
             {allOpen ? "collapse all −" : "expand all +"}
           </button>
@@ -284,6 +313,25 @@ export default function MyWork() {
             </div>
           ))}
         </div>
+      )}
+
+      {/* Education tab */}
+      {tab === "education" && (
+        <ol className="mt-8">
+          {EDUCATION.map((e) => (
+            <li
+              key={e.title}
+              className="py-6 border-t border-line last:border-b flex flex-col gap-2 md:grid md:grid-cols-[180px_1fr] md:gap-x-12"
+            >
+              <span className="text-[12px] text-subtle font-mono leading-[1.5] md:pt-0.5">{e.period}</span>
+              <div>
+                <h2 className="text-[14.5px] md:text-[15px] font-medium text-fg tracking-[-0.01em]">{e.title}</h2>
+                <p className="text-[13.5px] text-muted mt-0.5">{e.place}</p>
+                <p className="text-[13.5px] text-fg-2 leading-[1.7] mt-2">{e.note}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );

@@ -2,22 +2,89 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import ThemeToggle from "./theme-toggle";
 import { openCommandPalette } from "./command-palette";
+import { CV_URL, ROLES } from "./socials";
 
 const links = [
   { href: "/", label: "About" },
-  { href: "/my-work", label: "Work & Projects" },
+  { href: "/my-work", label: "Experience" },
   { href: "/contact", label: "Contact" },
 ];
 
-function OpenToWork() {
+/**
+ * "Open to opportunities" status. Hover (mouse), focus, or tap opens a small
+ * popover with the roles Berry is open to and quick links.
+ */
+function OpenToWork({ compact = false }: { compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Close on outside click / Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <div className="flex items-center gap-1.5 text-[11px] text-subtle font-mono">
-      <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-      Open to opportunities
+    <div
+      ref={ref}
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className="flex items-center gap-1.5 text-[11px] text-subtle hover:text-fg font-mono transition-colors cursor-pointer"
+      >
+        <span className="relative flex w-1.5 h-1.5">
+          <span className="absolute inset-0 rounded-full bg-green-500/60 motion-safe:animate-ping" />
+          <span className="relative w-1.5 h-1.5 rounded-full bg-green-500" />
+        </span>
+        {compact ? "Open to work" : "Open to opportunities"}
+      </button>
+
+      {/* pt-2 bridges the gap so the mouse can travel into the panel */}
+      <div
+        className={`absolute right-0 top-full pt-2 z-30 transition-all duration-200 ${
+          open ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none"
+        }`}
+      >
+        <div className="w-64 rounded-lg border border-line-strong bg-bg shadow-lg p-4">
+          <p className="text-[11px] font-mono uppercase tracking-[0.08em] text-subtle mb-2">
+            Open to
+          </p>
+          <ul className="space-y-1 mb-4">
+            {ROLES.map((r) => (
+              <li key={r} className="text-[13.5px] text-fg-2">
+                {r}
+              </li>
+            ))}
+          </ul>
+          <div className="flex items-center gap-4 pt-3 border-t border-line text-[12.5px]">
+            <a href={CV_URL} download className="text-fg hover:underline underline-offset-4">
+              Download CV ↓
+            </a>
+            <Link href="/contact" onClick={() => setOpen(false)} className="text-muted hover:text-fg">
+              Contact →
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -83,8 +150,8 @@ export default function Navbar() {
 
           {/* Mobile: status + theme + hamburger */}
           <div className="flex md:hidden items-center gap-1">
-            <div className="mr-1 max-[400px]:hidden">
-              <OpenToWork />
+            <div className="mr-1 max-[360px]:hidden">
+              <OpenToWork compact />
             </div>
             <ThemeToggle />
             <button

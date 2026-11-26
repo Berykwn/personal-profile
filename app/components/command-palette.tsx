@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EMAIL } from "./socials";
+import { CV_URL, EMAIL } from "./socials";
 import { toggleTheme } from "./theme-toggle";
 
 type Command = {
@@ -53,6 +53,7 @@ export default function CommandPalette() {
     { id: "about", group: "Pages", label: "About", hint: "/", run: () => router.push("/") },
     { id: "work", group: "Pages", label: "Work experience", hint: "/my-work", run: () => goHash("/my-work#work") },
     { id: "projects", group: "Pages", label: "Personal projects", hint: "/my-work", run: () => goHash("/my-work#projects") },
+    { id: "education", group: "Pages", label: "Education", hint: "/my-work", run: () => goHash("/my-work#education") },
     { id: "contact", group: "Pages", label: "Contact", hint: "/contact", run: () => router.push("/contact") },
     {
       id: "email",
@@ -68,6 +69,7 @@ export default function CommandPalette() {
         }
       },
     },
+    { id: "cv", group: "Actions", label: "Download CV", hint: "PDF", run: () => void window.open(CV_URL, "_blank", "noopener") },
     { id: "theme", group: "Actions", label: "Toggle dark mode", run: toggleTheme },
     { id: "github", group: "Links", label: "Open GitHub", hint: "github.com/berykwn", run: () => void window.open("https://github.com/Berykwn", "_blank", "noopener") },
     { id: "linkedin", group: "Links", label: "Open LinkedIn", hint: "linkedin.com/in/berrykwn", run: () => void window.open("https://linkedin.com/in/berrykwn", "_blank", "noopener") },

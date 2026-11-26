@@ -1,33 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type PointerEvent } from "react";
 import { trackSpotlight } from "./spotlight";
+import { WORKJOURNEY } from "../my-work/data/work-journey";
 
 const FOCUS: { title: string; body: string; skills: string[] }[] = [
   {
     title: "Enterprise & IBM Maximo",
-    body: "Custom modules, workflow automation, and integrations for the energy sector — including a field app for QR stock opname and work orders.",
+    body: "Maximo modules, workflows, and integrations for the energy sector.",
     skills: ["IBM Maximo", "MAXREST & OSLC APIs", "BIRT Reporting", "Java", "SQL", "IBM DB2", "React", "Express", "Node.js", "TypeScript"],
   },
   {
     title: "Retail & POS",
-    body: "Cashier and self-checkout POS used across AEON outlets in Malaysia, with promotions, vouchers, and real-time reporting.",
+    body: "Cashier and self-checkout POS for AEON outlets in Malaysia.",
     skills: ["Laravel", "PHP", "Angular", "Ionic", "TypeScript", "MySQL", "SQL", "RESTful APIs"],
   },
   {
     title: "Web interfaces",
-    body: "Responsive, maintainable frontends — like a 30-page redesign and multi-vendor checkout for a US auction platform.",
+    body: "Responsive frontends for international platforms.",
     skills: ["React", "Next.js", "Vue.js", "Angular", "Mantine UI", "Tailwind CSS", "CSS/SCSS", "JavaScript", "TypeScript"],
   },
 ];
 
-const SKILLS: { cat: string; list: string[] }[] = [
-  { cat: "Languages", list: ["PHP", "Java", "JavaScript", "TypeScript", "Go", "SQL"] },
-  { cat: "Frontend", list: ["React", "Next.js", "Angular", "Vue.js", "Ionic", "Tailwind CSS", "Mantine UI", "CSS/SCSS"] },
-  { cat: "Backend", list: ["Laravel", "Node.js", "Express", "RESTful APIs"] },
-  { cat: "Enterprise", list: ["IBM Maximo", "MAXREST & OSLC APIs", "BIRT Reporting"] },
-  { cat: "Databases", list: ["MySQL", "PostgreSQL", "IBM DB2"] },
-  { cat: "Tools", list: ["Git", "Figma"] },
+// Same order as the CV (languages, frontend, backend, enterprise, databases, tools).
+const SKILLS = [
+  "PHP", "Java", "JavaScript", "TypeScript", "Go", "SQL",
+  "React", "Next.js", "Angular", "Vue.js", "Ionic", "Tailwind CSS", "Mantine UI", "CSS/SCSS",
+  "Laravel", "Node.js", "Express", "RESTful APIs",
+  "IBM Maximo", "MAXREST & OSLC APIs", "BIRT Reporting",
+  "MySQL", "PostgreSQL", "IBM DB2",
+  "Git", "Figma",
 ];
 
 /** Where skills that aren't tied to one focus area come from. */
@@ -38,6 +41,16 @@ const NOTES: Record<string, string> = {
   Figma: "everyday tooling",
 };
 
+/** Home skill names that are spelled differently in the Work page's role tags. */
+const ROLE_TAG_ALIAS: Record<string, string> = {
+  "IBM DB2": "SQL DB2",
+  "BIRT Reporting": "BIRT",
+  "MAXREST & OSLC APIs": "MAXREST",
+};
+
+const roleTag = (s: string) => ROLE_TAG_ALIAS[s] ?? s;
+const rolesUsing = (s: string) => WORKJOURNEY.filter((j) => j.skills.includes(roleTag(s))).length;
+
 /** Run `fn` only for real mouse pointers (touch uses click instead). */
 const mouseOnly = (fn: () => void) => (e: PointerEvent) => {
   if (e.pointerType === "mouse") fn();
@@ -46,19 +59,25 @@ const mouseOnly = (fn: () => void) => (e: PointerEvent) => {
 /**
  * "What I do" cards + skills, linked both ways:
  * - hover/focus/tap a card → its skills light up
- * - hover/focus/tap a skill → the areas that use it light up
+ * - hover/focus a skill → the areas that use it light up
+ * - click a skill → pin it, with a link to the roles that used it
  */
 export default function FocusSkills() {
   const [card, setCard] = useState<number | null>(null);
-  const [skill, setSkill] = useState<string | null>(null);
+  const [hoverSkill, setHoverSkill] = useState<string | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
+
+  // A hovered card wins; otherwise a hovered skill, otherwise the pinned one.
+  const skill = card === null ? (hoverSkill ?? pinned) : null;
 
   const pickCard = (i: number | null) => {
     setCard(i);
-    setSkill(null);
+    setHoverSkill(null);
   };
-  const pickSkill = (s: string | null) => {
-    setSkill(s);
+  const clearAll = () => {
     setCard(null);
+    setHoverSkill(null);
+    setPinned(null);
   };
 
   const activeCard = card === null ? null : FOCUS[card];
@@ -72,13 +91,13 @@ export default function FocusSkills() {
 
   return (
     <>
-      <section className="mb-14" aria-labelledby="what-i-do">
+      <section className="mb-16" aria-labelledby="what-i-do">
         <div className="flex items-baseline justify-between gap-4 mb-3">
           <p id="what-i-do" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
             What I do
           </p>
           <p className="text-[11.5px] text-subtle font-mono hidden sm:block">
-            hover a card or a skill — they&apos;re linked
+            hover a card or a skill · click a skill to pin it
           </p>
         </div>
 
@@ -125,12 +144,20 @@ export default function FocusSkills() {
           <p id="skills" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
             Skills
           </p>
-          <p aria-live="polite" className="flex items-center gap-2 text-[11.5px] font-mono text-fg-2 text-right">
+          <p aria-live="polite" className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11.5px] font-mono text-fg-2 text-right">
             {caption}
+            {skill && rolesUsing(skill) > 0 && (
+              <Link
+                href={`/my-work#skill=${encodeURIComponent(roleTag(skill))}`}
+                className="text-fg underline underline-offset-4 decoration-fg/30 hover:decoration-fg"
+              >
+                see {rolesUsing(skill)} {rolesUsing(skill) === 1 ? "role" : "roles"} →
+              </Link>
+            )}
             {caption && (
               <button
                 type="button"
-                onClick={() => pickCard(null)}
+                onClick={clearAll}
                 aria-label="Clear highlight"
                 className="text-subtle hover:text-fg cursor-pointer"
               >
@@ -140,46 +167,39 @@ export default function FocusSkills() {
           </p>
         </div>
 
-        <div className="border-t border-line">
-          {SKILLS.map(({ cat, list }) => (
-            <div
-              key={cat}
-              className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-0 py-3 border-b border-line"
-            >
-              <span className="sm:w-28 shrink-0 text-[11px] text-subtle font-mono uppercase tracking-[0.08em]">
-                {cat}
-              </span>
-              <ul className="flex flex-wrap gap-1.5">
-                {list.map((s) => {
-                  const lit = activeCard ? activeCard.skills.includes(s) : skill === s;
-                  const dim = activeCard !== null && !lit;
-                  return (
-                    <li key={s}>
-                      <button
-                        type="button"
-                        aria-pressed={skill === s}
-                        onPointerEnter={mouseOnly(() => pickSkill(s))}
-                        onPointerLeave={mouseOnly(() => pickSkill(null))}
-                        onFocus={() => pickSkill(s)}
-                        onBlur={() => pickSkill(null)}
-                        onClick={() => pickSkill(s)}
-                        className={`text-[12.5px] px-2 py-[3px] rounded-md border transition-all duration-300 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-fg/40 ${
-                          lit
-                            ? "border-fg/40 bg-fg/[0.05] text-fg -translate-y-px"
-                            : dim
-                              ? "border-line text-subtle opacity-40"
-                              : "border-line text-fg-2 hover:border-line-strong"
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
+        <ul className="flex flex-wrap gap-1.5 border-t border-line pt-4">
+          {SKILLS.map((s) => {
+            const lit = activeCard ? activeCard.skills.includes(s) : skill === s;
+            const dim = activeCard !== null && !lit;
+            return (
+              <li key={s}>
+                <button
+                  type="button"
+                  aria-pressed={pinned === s}
+                  onPointerEnter={mouseOnly(() => setHoverSkill(s))}
+                  onPointerLeave={mouseOnly(() => setHoverSkill(null))}
+                  onFocus={() => setHoverSkill(s)}
+                  onBlur={() => setHoverSkill(null)}
+                  onClick={() => {
+                    setCard(null);
+                    setPinned((p) => (p === s ? null : s));
+                  }}
+                  className={`text-[13px] px-2.5 py-1 rounded-md border transition-all duration-300 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-fg/40 ${
+                    pinned === s && !activeCard
+                      ? "border-fg bg-fg text-bg"
+                      : lit
+                      ? "border-fg/40 bg-fg/[0.05] text-fg -translate-y-px"
+                      : dim
+                        ? "border-line text-subtle opacity-40"
+                        : "border-line text-fg-2 hover:border-line-strong"
+                  }`}
+                >
+                  {s}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </>
   );

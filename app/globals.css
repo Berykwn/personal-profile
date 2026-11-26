@@ -52,6 +52,12 @@ body {
   color: var(--fg);
 }
 
+/* Monochrome text selection. */
+::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+
 /*
  * Soft cursor-following light on cards. The element sets --mx/--my on
  * mousemove (see components/spotlight.ts); the glow sits behind content.

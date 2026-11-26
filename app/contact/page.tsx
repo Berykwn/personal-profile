@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CV_URL, ROLES } from "../components/socials";
+import CopyButton from "../components/copy-button";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -23,6 +24,11 @@ const contacts = [
     value: "linkedin.com/in/berrykwn",
     href: "https://linkedin.com/in/berrykwn",
   },
+  {
+    type: "Resume",
+    value: "Download CV (PDF)",
+    href: CV_URL,
+  },
 ];
 
 export default function Contact() {
@@ -45,39 +51,56 @@ export default function Contact() {
           never been the issue.
         </p>
 
+        <p className="text-[13px] text-muted leading-[1.7] -mt-6 mb-10">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-subtle mr-2">
+            Roles
+          </span>
+          {ROLES.join(" · ")}
+        </p>
+
         {/* Contact list */}
         <div>
           {contacts.map(({ type, value, href }) => (
-            <Link
+            <div
               key={type}
-              href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="flex items-center justify-between py-4 border-t border-line last:border-b last:border-line hover:opacity-40 transition-opacity group"
+              className="flex items-center gap-4 border-t border-line last:border-b last:border-line"
             >
-              <div className="flex flex-col gap-1 min-w-0 mr-4">
-                <span className="text-[11px] text-subtle font-mono uppercase tracking-[0.08em] shrink-0">
-                  {type}
-                </span>
-                <span className="text-[14px] md:text-[14px] text-fg truncate">
-                  {value}
-                </span>
-              </div>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                className="w-4 h-4 shrink-0 text-faint group-hover:text-subtle transition-colors"
-                aria-hidden="true"
+              <a
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                download={href === CV_URL ? true : undefined}
+                className="group flex flex-1 min-w-0 items-center justify-between py-4"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                />
-              </svg>
-            </Link>
+                <div className="flex flex-col gap-1 min-w-0 mr-4">
+                  <span className="text-[11px] text-subtle font-mono uppercase tracking-[0.08em] shrink-0">
+                    {type}
+                  </span>
+                  <span className="text-[14px] text-fg truncate group-hover:underline underline-offset-4 decoration-fg/30">
+                    {value}
+                  </span>
+                </div>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  className="w-4 h-4 shrink-0 text-faint group-hover:text-fg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d={
+                      href === CV_URL
+                        ? "M12 4.5v15m0 0l-6-6m6 6l6-6"
+                        : "M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
+                    }
+                  />
+                </svg>
+              </a>
+              {type === "Email" && <CopyButton text={value} />}
+            </div>
           ))}
         </div>
 

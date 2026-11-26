@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "./components/navbar";
 import SocialRail from "./components/social-rail";
 import CommandPalette from "./components/command-palette";
+import LocalTime from "./components/local-time";
 
 // Runs before first paint so the page never flashes the wrong theme.
 // Uses the saved choice if there is one, otherwise the OS preference.
@@ -134,11 +135,20 @@ export default function RootLayout({
         <CommandPalette />
         <main className="min-h-[calc(100vh-48px-53px)]">{children}</main>
         <footer className="border-t border-line py-4">
-          <div className="max-w-5xl mx-auto px-5 md:px-8 flex justify-between items-center">
-            <span className="text-[11px] text-faint font-mono">
-              © {new Date().getFullYear()} Berry Kurniawan
+          <div className="max-w-5xl mx-auto px-5 md:px-8 flex flex-wrap justify-between items-center gap-x-6 gap-y-1">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-[11px] text-subtle font-mono">
+                © {new Date().getFullYear()} Berry Kurniawan
+              </span>
+              <LocalTime />
             </span>
-            <span className="text-[11px] text-faint">Made with care</span>
+            {/* Hover to reveal what the site is built with */}
+            <span className="group relative text-[11px] text-subtle cursor-default" tabIndex={0}>
+              <span className="group-hover:opacity-0 group-focus:opacity-0 transition-opacity">Made with care</span>
+              <span className="absolute right-0 top-0 whitespace-nowrap font-mono opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity">
+                Next.js · Tailwind · Framer Motion
+              </span>
+            </span>
           </div>
         </footer>
       </body>
