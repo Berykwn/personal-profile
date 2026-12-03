@@ -9,6 +9,20 @@
 
 const pill = "inline-flex items-center rounded-full border transition-all duration-200 cursor-pointer";
 
+/**
+ * onClick for a Link like "/my-work#skill=Java". Next doesn't fire `hashchange`
+ * for a hash on the page you're already on, so when we're on that page, update
+ * the hash ourselves and announce it — /my-work listens to switch tabs/filters.
+ * From any other page the Link navigates as usual.
+ */
+export const hashLink = (href: string) => (e: { preventDefault: () => void }) => {
+  const [path, hash] = href.split("#");
+  if (!hash || window.location.pathname !== path) return;
+  e.preventDefault();
+  history.replaceState(null, "", `#${hash}`);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+};
+
 export const btn = {
   primary: `group ${pill} gap-2 text-[14px] font-medium px-4 py-2 border-accent bg-accent text-bg hover:opacity-90 active:scale-95`,
   secondary: `group ${pill} gap-2 text-[14px] font-medium px-4 py-2 border-line-strong text-fg hover:border-accent/60 active:scale-95`,

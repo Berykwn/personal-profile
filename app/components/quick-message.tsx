@@ -24,10 +24,11 @@ export default function QuickMessage() {
     "w-full bg-transparent border border-line rounded-md px-3 py-2.5 text-[14px] text-fg placeholder:text-subtle outline-none transition-colors focus:border-accent/60";
 
   return (
-    <section aria-labelledby="quick-note" className="mt-14">
-      <p id="quick-note" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-4">
-        Or write a quick note
+    <section aria-labelledby="quick-note">
+      <p id="quick-note" className="text-[15px] font-medium text-fg tracking-[-0.01em]">
+        Write a quick note
       </p>
+      <p className="text-[12.5px] text-muted mt-0.5 mb-4">Opens your email app with everything filled in.</p>
 
       <div role="radiogroup" aria-label="Topic" className="flex flex-wrap gap-1.5 mb-4">
         {TOPICS.map((t) => (

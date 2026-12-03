@@ -8,7 +8,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function OpengraphImage() {
-  // Small grayscale crop of the portrait (keeps the card light for WhatsApp).
+  // Small grayscale crop of the hero photo (keeps the card light for WhatsApp).
   const portrait = await readFile(join(process.cwd(), "app/_assets/og-portrait.jpg"));
   const portraitSrc = `data:image/jpeg;base64,${portrait.toString("base64")}`;
 

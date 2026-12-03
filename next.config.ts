@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // 90 is used for the hero portrait so the photo stays sharp.
+  images: { qualities: [75, 90] },
 };
 
 export default nextConfig;

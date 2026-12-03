@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, type FocusEvent, type PointerEvent } from "react";
 import { trackSpotlight } from "./spotlight";
 import Scramble from "./scramble";
-import { chip } from "./ui";
+import { chip, hashLink } from "./ui";
+import SkillIcon from "./skill-icon";
 import { WORKJOURNEY } from "../my-work/data/work-journey";
 
 const FOCUS: { title: string; body: string; skills: string[] }[] = [
@@ -34,6 +35,8 @@ const SKILLS = [
   "MySQL", "PostgreSQL", "IBM DB2",
   "Git", "Figma",
 ];
+
+export const SKILL_COUNT = SKILLS.length;
 
 /** Where skills that aren't tied to one focus area come from. */
 const NOTES: Record<string, string> = {
@@ -101,12 +104,12 @@ export default function FocusSkills() {
 
   return (
     <>
-      <section className="mb-16" aria-labelledby="what-i-do">
+      <section className="mb-12" aria-labelledby="focus-areas">
         <div className="flex items-baseline justify-between gap-4 mb-3">
-          <p id="what-i-do" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
-            <Scramble text="What I do" />
+          <p id="focus-areas" className="shrink-0 whitespace-nowrap text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
+            <Scramble text="Focus areas" />
           </p>
-          <p className="text-[11.5px] text-subtle font-mono">
+          <p className="text-[11.5px] text-subtle font-mono text-right">
             <span className="touch:hidden">hover a card or a skill · click a skill to pin it</span>
             <span className="can-hover:hidden">tap a card or a skill</span>
           </p>
@@ -162,7 +165,8 @@ export default function FocusSkills() {
                   <span className="overflow-hidden">
                     <span className="flex flex-wrap gap-1 pt-3">
                       {f.skills.map((s) => (
-                        <span key={s} className="text-[11.5px] font-mono text-fg-2 border border-line rounded px-1.5 py-0.5">
+                        <span key={s} className="inline-flex items-center gap-1 text-[11.5px] font-mono text-fg-2 border border-line rounded px-1.5 py-0.5">
+                          <SkillIcon name={s} className="w-3 h-3" />
                           {s}
                         </span>
                       ))}
@@ -177,7 +181,7 @@ export default function FocusSkills() {
 
       <section aria-labelledby="skills">
         <div className="flex items-baseline justify-between gap-4 mb-3 min-h-[18px]">
-          <p id="skills" className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
+          <p id="skills" className="shrink-0 text-[11px] text-subtle font-mono uppercase tracking-[0.1em]">
             <Scramble text="Skills" />
           </p>
           <p aria-live="polite" className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[11.5px] font-mono text-fg-2 text-right">
@@ -185,6 +189,7 @@ export default function FocusSkills() {
             {skill && rolesUsing(skill) > 0 && (
               <Link
                 href={`/my-work#skill=${encodeURIComponent(roleTag(skill))}`}
+                onClick={hashLink(`/my-work#skill=${encodeURIComponent(roleTag(skill))}`)}
                 className="text-accent underline underline-offset-4 decoration-accent/40 hover:decoration-accent"
               >
                 see {rolesUsing(skill)} {rolesUsing(skill) === 1 ? "role" : "roles"} →
@@ -222,8 +227,9 @@ export default function FocusSkills() {
                     setCard(null);
                     setPinned((p) => (p === s ? null : s));
                   }}
-                  className={chip(pinned === s && !activeCard ? "on" : lit ? "lit" : dim ? "dim" : "idle")}
+                  className={`${chip(pinned === s && !activeCard ? "on" : lit ? "lit" : dim ? "dim" : "idle")} gap-1.5`}
                 >
+                  <SkillIcon name={s} />
                   {s}
                 </button>
               </li>

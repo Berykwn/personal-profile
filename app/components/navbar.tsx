@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import ThemeToggle from "./theme-toggle";
 import { openCommandPalette } from "./command-palette";
 import { ROLES } from "./socials";
@@ -12,7 +12,7 @@ const noopSubscribe = () => () => {};
 
 const links = [
   { href: "/", label: "About" },
-  { href: "/my-work", label: "Experience" },
+  { href: "/my-work", label: "What I do" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -54,8 +54,8 @@ function OpenToWork({ compact = false }: { compact?: boolean }) {
         className="flex items-center gap-1.5 text-[11px] text-subtle hover:text-fg font-mono transition-colors cursor-pointer"
       >
         <span className="relative flex w-1.5 h-1.5">
-          <span className="absolute inset-0 rounded-full bg-green-500/60 motion-safe:animate-ping" />
-          <span className="relative w-1.5 h-1.5 rounded-full bg-green-500" />
+          <span className="absolute inset-0 rounded-full bg-accent/60 motion-safe:animate-ping" />
+          <span className="relative w-1.5 h-1.5 rounded-full bg-accent" />
         </span>
         {compact ? "Open to work" : "Open to opportunities"}
       </button>
@@ -105,8 +105,6 @@ export default function Navbar() {
     () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K"),
     () => "Ctrl K"
   );
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -205,12 +203,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Scroll progress */}
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX: progress }}
-          className="absolute left-0 right-0 -bottom-px h-px bg-accent/70 origin-left"
-        />
+        {/* No scroll-progress bar here: it collided with the active-page line.
+            Scroll progress lives on the back-to-top button's ring instead. */}
       </nav>
 
       {/* Mobile menu dropdown */}

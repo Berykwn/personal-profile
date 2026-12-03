@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useState, type MouseEvent, type PointerEvent } from "react";
-import portrait from "../../public/profile-picture.png";
+import portrait from "../_assets/portrait.jpg";
+import avatar from "../_assets/avatar.jpg";
 
 const MAX_TILT = 8; // degrees
-const ALT = "AI-generated illustration of Berry Kurniawan working on a laptop";
+const ALT = "Berry Kurniawan in site safety gear — hard hat and reflective coveralls";
 
 /** True when the click came from a touch/pen tap rather than a mouse. */
 const isTap = (e: MouseEvent) => (e.nativeEvent as globalThis.PointerEvent).pointerType !== "mouse";
@@ -54,6 +55,7 @@ export default function Portrait() {
           alt={ALT}
           fill
           sizes="260px"
+          quality={90}
           priority
           placeholder="blur"
           className="object-cover object-top grayscale group-hover:grayscale-0 group-hover:scale-[1.04] group-data-[on=true]:grayscale-0 group-data-[on=true]:scale-[1.04] transition-[filter,transform] duration-700 ease-out"
@@ -78,7 +80,7 @@ export function AvatarIntro() {
   const [on, setOn] = useState(false);
 
   return (
-    <div className="flex items-center gap-3 mb-5">
+    <div className="flex items-center gap-3 mb-4 md:mb-5">
       <button
         type="button"
         onClick={() => setOn((v) => !v)}
@@ -89,14 +91,26 @@ export function AvatarIntro() {
         }`}
       >
         <span className="absolute inset-0 overflow-hidden rounded-[inherit] border border-line">
+          {/* Face crop while small, upper-body crop once expanded — crossfaded */}
+          <Image
+            src={avatar}
+            alt=""
+            fill
+            sizes="44px"
+            quality={90}
+            priority
+            className={`object-cover grayscale transition-opacity duration-500 ${on ? "opacity-0" : "opacity-100"}`}
+          />
           <Image
             src={portrait}
             alt={on ? ALT : ""}
             fill
             sizes="128px"
-            priority
+            quality={90}
             placeholder="blur"
-            className={`object-cover object-top transition-[filter] duration-700 ${on ? "grayscale-0" : "grayscale"}`}
+            className={`object-cover object-top transition-[filter,opacity] duration-700 ${
+              on ? "opacity-100 grayscale-0" : "opacity-0 grayscale"
+            }`}
           />
         </span>
         {/* Little wave badge hints that the avatar does something */}

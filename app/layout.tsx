@@ -138,7 +138,8 @@ export default function RootLayout({
         <CommandPalette />
         <CursorTrail />
         <BackToTop />
-        <main className="min-h-[calc(100vh-48px-53px)]">{children}</main>
+        {/* Footer is ~92px tall when its lines wrap on phones, ≤53px from md up */}
+        <main className="min-h-[calc(100svh-48px-92px)] md:min-h-[calc(100svh-48px-53px)]">{children}</main>
         <footer className="border-t border-line py-4">
           <div className="max-w-5xl mx-auto px-5 md:px-8 flex flex-wrap justify-between items-center gap-x-6 gap-y-1">
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

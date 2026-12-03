@@ -14,9 +14,10 @@
   --faint: #d4d4d4;
   --line: rgb(0 0 0 / 0.06);
   --line-strong: rgb(0 0 0 / 0.1);
-  /* Accent: muted teal taken from the portrait's background. Used sparingly —
+  /* Accent: muted teal. Used sparingly —
      active states, highlights, and small marks only. 5.6:1 on white. */
   --accent: #2b6f7e;
+  --ibm-blue: #0f62fe; /* IBM Blue 60 — IBM / Db2 skill logos */
   color-scheme: light;
 }
 
@@ -30,6 +31,7 @@
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
   --accent: #6fb7c6;
+  --ibm-blue: #78a9ff; /* IBM Blue 40 — readable on the dark background */
   color-scheme: dark;
 }
 
@@ -52,6 +54,12 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+/* framer-motion measures scroll targets (the Experience timeline) against the
+   root; a non-static root keeps those measurements exact. No visual effect. */
+html {
+  position: relative;
 }
 
 body {

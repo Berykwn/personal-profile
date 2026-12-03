@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { WORKJOURNEY } from "./data/work-journey";
 import { PROJECTS } from "./data/projects";
 import { EDUCATION } from "./data/education";
 import { trackSpotlight } from "../components/spotlight";
 import Scramble from "../components/scramble";
+import Stats from "../components/stats";
+import FocusSkills, { SKILL_COUNT } from "../components/focus-skills";
+import SkillIcon from "../components/skill-icon";
+import EducationTab from "./education-tab";
 
-const TABS = ["work", "projects", "education"] as const;
+const TABS = ["work", "projects", "skills", "education"] as const;
+const COUNTS: Record<(typeof TABS)[number], number> = {
+  work: WORKJOURNEY.length,
+  projects: PROJECTS.length,
+  skills: SKILL_COUNT,
+  education: EDUCATION.length,
+};
 type Tab = (typeof TABS)[number];
 
 /** Timeline dot: hollow until scrolled past, then filled (with a pop). */
@@ -28,25 +38,92 @@ function TimelineDot({ current }: { current: boolean }) {
   );
 }
 
+/**
+ * The role list with its timeline rail; the accent part fills as you scroll
+ * down the roles. The list owns its ref and the scroll tracking in the same
+ * component (framer needs the ref ready when tracking starts), and it mounts
+ * with the Work tab, so tracking is fresh every time — tracking from the page
+ * kept measuring the old, removed list and showed the rail already full.
+ */
+function Timeline({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLOListElement>(null);
+  const reduce = useReducedMotion();
+  // Full once the list's end reaches the bottom of the screen, so the rail is
+  // complete when you've scrolled to the last role.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end end"] });
+  const fill = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  return (
+    <ol ref={ref} className="relative">
+      <span aria-hidden="true" className="absolute left-[2.5px] top-8 bottom-8 w-px bg-line" />
+      <motion.span
+        aria-hidden="true"
+        style={{ scaleY: reduce ? 1 : fill }}
+        className="absolute left-[2.5px] top-8 bottom-8 w-px bg-accent/70 origin-top"
+      />
+      {children}
+    </ol>
+  );
+}
+
 const tagClass =
-  "text-[11px] font-mono border px-[7px] py-[2px] rounded-[3px] transition-colors";
+  "inline-flex items-center gap-1.5 text-[11px] font-mono border px-[7px] py-[2px] rounded-[3px] transition-colors";
 
 export default function MyWork() {
   const [tab, setTab] = useState<Tab>("work");
-  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
   const [filter, setFilter] = useState<string | null>(null);
   const reduce = useReducedMotion();
 
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const timelineRef = useRef<HTMLOListElement>(null);
-  const { scrollYProgress: timelineProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 75%", "end 60%"],
-  });
-  const railFill = useSpring(timelineProgress, { stiffness: 120, damping: 30 });
+  const tabBarRef = useRef<HTMLDivElement>(null);
 
-  // Deep links: #work, #projects, #education, #skill=<tag> (filters roles),
-  // #<job id> (opens and scrolls to that role).
+  // Focus: one role at a time gets a card behind it and the others step back.
+  // - Mouse: the role under the pointer wins (hoverRole).
+  // - Otherwise: the role under a "reading line" 40% down the screen. Roles
+  //   sit edge to edge, so the line is always inside exactly one — no gaps,
+  //   no flicker. Recomputed every scroll frame.
+  const roleRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [scrollRole, setScrollRole] = useState(0);
+  const [hoverRole, setHoverRole] = useState<number | null>(null);
+  const activeRole = hoverRole ?? scrollRole;
+  useEffect(() => {
+    if (tab !== "work") return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const els = roleRefs.current.filter(Boolean) as HTMLLIElement[];
+      if (!els.length) return;
+      const doc = document.documentElement;
+      // At the very bottom the last role may never reach the line — pick it.
+      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+        setScrollRole(els.length - 1);
+        return;
+      }
+      const line = window.innerHeight * 0.4;
+      let pick = line < els[0].getBoundingClientRect().top ? 0 : els.length - 1;
+      for (let i = 0; i < els.length; i++) {
+        const r = els[i].getBoundingClientRect();
+        if (r.top <= line && r.bottom > line) {
+          pick = i;
+          break;
+        }
+      }
+      setScrollRole(pick);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [tab]);
+
+  // Deep links: #work, #projects, #skills, #education, #skill=<tag> (filters
+  // roles), #<job id> (scrolls to that role).
   useEffect(() => {
     const applyHash = () => {
       const hash = decodeURIComponent(window.location.hash.slice(1));
@@ -54,16 +131,19 @@ export default function MyWork() {
       if (hash.startsWith("skill=")) {
         setTab("work");
         setFilter(hash.slice("skill=".length));
+        // Coming from the Skills tab further down: bring the role list into view.
+        requestAnimationFrame(() =>
+          tabBarRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+        );
         return;
       }
-      if (hash === "projects" || hash === "work" || hash === "education") {
-        setTab(hash);
+      if ((TABS as readonly string[]).includes(hash)) {
+        setTab(hash as Tab);
         return;
       }
       const i = WORKJOURNEY.findIndex((j) => j.id === hash);
       if (i === -1) return;
       setTab("work");
-      setOpen((prev) => new Set(prev).add(i));
       requestAnimationFrame(() =>
         document.getElementById(hash)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
       );
@@ -74,9 +154,15 @@ export default function MyWork() {
   }, [reduce]);
 
   // Switch tab and reflect it in the URL so the view can be shared.
+  // If you switch tabs while scrolled down past the tab bar, jump back to the
+  // top of the new tab instead of landing somewhere in its middle.
   const selectTab = (t: Tab) => {
     setTab(t);
     history.replaceState(null, "", `#${t}`);
+    const bar = tabBarRef.current;
+    if (bar && bar.getBoundingClientRect().top < 0) {
+      requestAnimationFrame(() => bar.scrollIntoView({ behavior: "auto", block: "start" }));
+    }
   };
 
   // Arrow keys move between tabs (WAI-ARIA tabs pattern).
@@ -89,31 +175,26 @@ export default function MyWork() {
     tabRefs.current[next]?.focus();
   };
 
-  const toggle = (i: number) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      if (next.has(i)) next.delete(i);
-      else next.add(i);
-      return next;
-    });
-
-  const allOpen = open.size === WORKJOURNEY.length;
   const matches = filter ? WORKJOURNEY.filter((j) => j.skills.includes(filter)).length : 0;
 
   return (
     <div className="max-w-5xl mx-auto px-5 md:px-8 py-12 md:py-16">
-      <div className="mb-10 md:mb-12">
-        <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-2">
-          <Scramble text="Experience" />
-        </p>
-        <h1 className="text-[24px] md:text-[28px] font-light text-fg tracking-[-0.03em]">
-          Things I&apos;ve been trusted with.
-        </h1>
+      {/* Heading, with the highlight numbers alongside it (below it on phones) */}
+      <div className="mb-10 md:mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-2">
+            <Scramble text="What I do" />
+          </p>
+          <h1 className="text-[24px] md:text-[28px] font-light text-fg tracking-[-0.03em]">
+            Things I&apos;ve been trusted with.
+          </h1>
+        </div>
+        <Stats />
       </div>
 
       {/* Tab bar + work controls */}
-      <div className="flex items-end justify-between border-b border-line mb-6">
-        <div role="tablist" aria-label="Experience sections" className="flex" onKeyDown={onTabKey}>
+      <div ref={tabBarRef} className="scroll-mt-16 flex items-end justify-between border-b border-line mb-6">
+        <div role="tablist" aria-label="What I do sections" className="flex" onKeyDown={onTabKey}>
           {TABS.map((t, i) => (
             <button
               key={t}
@@ -124,14 +205,13 @@ export default function MyWork() {
               aria-selected={tab === t}
               tabIndex={tab === t ? 0 : -1}
               onClick={() => selectTab(t)}
-              className={`relative text-[12px] font-mono uppercase tracking-[0.08em] pb-3 mr-5 sm:mr-7 transition-colors duration-150 cursor-pointer ${
+              className={`relative text-[12px] font-mono uppercase tracking-[0.08em] pb-3 mr-4 sm:mr-7 last:mr-0 transition-colors duration-150 cursor-pointer ${
                 tab === t ? "text-fg" : "text-subtle hover:text-fg-2"
               }`}
             >
               {t}
-              <span className="ml-1.5 text-faint">
-                {t === "work" ? WORKJOURNEY.length : t === "projects" ? PROJECTS.length : EDUCATION.length}
-              </span>
+              {/* Counts only from sm up — four tabs plus counts don't fit a phone */}
+              <span className="hidden sm:inline ml-1.5 text-faint">{COUNTS[t]}</span>
               {tab === t && (
                 <motion.span
                   layoutId="tab-underline"
@@ -142,24 +222,14 @@ export default function MyWork() {
             </button>
           ))}
         </div>
-
-        {tab === "work" && (
-          <button
-            type="button"
-            onClick={() => setOpen(allOpen ? new Set() : new Set(WORKJOURNEY.map((_, i) => i)))}
-            className="hidden sm:block text-[11.5px] font-mono text-subtle hover:text-fg transition-colors pb-3 cursor-pointer"
-          >
-            {allOpen ? "collapse all −" : "expand all +"}
-          </button>
-        )}
       </div>
 
       {/* Work tab: timeline accordion */}
       {tab === "work" && (
         <>
-          <div className="min-h-[28px] mb-2 flex items-center" aria-live="polite">
-            {filter ? (
-              <p className="text-[12px] font-mono text-fg-2">
+          <div aria-live="polite">
+            {filter && (
+              <p className="text-[12px] font-mono text-fg-2 mb-4">
                 {matches} of {WORKJOURNEY.length} roles used <span className="text-accent">{filter}</span>
                 <button
                   type="button"
@@ -169,113 +239,90 @@ export default function MyWork() {
                   clear ×
                 </button>
               </p>
-            ) : (
-              <p className="text-[11.5px] font-mono text-subtle">tip: click a tag to filter roles by skill</p>
             )}
           </div>
 
-          <ol ref={timelineRef} className="relative">
-            {/* Rail through the dots; fills as you scroll down the roles */}
-            <span aria-hidden="true" className="absolute left-[2.5px] top-8 bottom-8 w-px bg-line" />
-            <motion.span
-              aria-hidden="true"
-              style={{ scaleY: reduce ? 1 : railFill }}
-              className="absolute left-[2.5px] top-8 bottom-8 w-px bg-accent/70 origin-top"
-            />
+          <Timeline>
             {WORKJOURNEY.map((job, i) => {
-              const isOpen = open.has(i);
               const dim = filter !== null && !job.skills.includes(filter);
+              const active = activeRole === i;
               return (
                 <li
                   key={job.id}
                   id={job.id}
-                  className={`scroll-mt-20 py-6 border-t border-line last:border-b flex flex-col gap-3 md:grid md:grid-cols-[180px_1fr] md:gap-x-12 transition-opacity duration-300 ${
-                    dim ? "opacity-30" : ""
+                  ref={(el) => {
+                    roleRefs.current[i] = el;
+                  }}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHoverRole(i)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setHoverRole(null)}
+                  className={`relative isolate scroll-mt-20 py-7 pl-5 md:pl-0 flex flex-col gap-3 md:grid md:grid-cols-[180px_1fr] md:gap-x-12 transition-opacity duration-300 ${
+                    dim ? "opacity-30" : active ? "" : "opacity-55"
                   }`}
                 >
-                  {/* Period + Company */}
-                  <div className="flex items-baseline gap-3 md:flex-col md:gap-0.5 md:pt-0.5">
-                    <span className="flex items-center gap-2 text-[12px] text-subtle font-mono leading-[1.5]">
+                  {/* Focus card: fades and grows in behind the active role's content */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -z-10 inset-y-2 left-2 -right-3 md:left-[204px] md:-right-5 rounded-xl border transition-all duration-300 ease-out ${
+                      active
+                        ? "opacity-100 scale-100 border-line-strong bg-fg/[0.025] shadow-[0_8px_30px_-12px_rgb(0_0_0/0.12)]"
+                        : "opacity-0 scale-[0.97] border-transparent"
+                    }`}
+                  />
+                  {/* Period + Company. Stacked (mobile): content is indented so the
+                      rail at the far left never runs through text; the dot sits on it. */}
+                  <div className="-ml-5 md:ml-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 md:flex-col md:gap-0.5 md:pt-0.5">
+                    <span className="flex items-center gap-[14px] md:gap-2 whitespace-nowrap text-[12px] text-subtle font-mono leading-[1.5]">
                       <TimelineDot current={i === 0} />
                       {job.period[0]} – {job.period[1]}
                     </span>
-                    <span className="text-[12.5px] text-subtle md:pl-3.5">{job.company}</span>
+                    <span className="text-[12.5px] text-subtle basis-full md:basis-auto pl-5 md:pl-3.5">{job.company}</span>
                   </div>
 
-                  {/* Role + summary (toggle) + details */}
+                  {/* Role, summary, wins (title + one-line detail), tags — all visible, no clicks needed */}
                   <div>
-                    <button
-                      type="button"
-                      onClick={() => toggle(i)}
-                      aria-expanded={isOpen}
-                      aria-controls={`${job.id}-details`}
-                      className="group w-full text-left flex items-start justify-between gap-4 cursor-pointer"
+                    <h2
+                      className={`text-[14.5px] md:text-[15px] font-medium mb-1 tracking-[-0.01em] transition-colors duration-300 ${
+                        active ? "text-accent" : "text-fg"
+                      }`}
                     >
-                      <span>
-                        <span className="block text-[14.5px] md:text-[15px] font-medium text-fg mb-1 tracking-[-0.01em] group-hover:underline underline-offset-4 decoration-fg/20">
-                          {job.role}
-                        </span>
-                        <span className="block text-[13.5px] text-muted leading-[1.7]">{job.summary}</span>
-                      </span>
-                      <span
-                        className={`mt-0.5 shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-line text-subtle group-hover:text-fg group-hover:border-line-strong transition-all duration-300 ${
-                          isOpen ? "rotate-45" : ""
-                        }`}
-                        aria-hidden="true"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3 h-3">
-                          <path strokeLinecap="round" d="M12 5v14M5 12h14" />
-                        </svg>
-                      </span>
-                    </button>
+                      {job.role}
+                    </h2>
+                    <p className="text-[13.5px] text-muted leading-[1.7]">{job.summary}</p>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          key="details"
-                          id={`${job.id}-details`}
-                          initial={reduce ? false : { height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={reduce ? undefined : { height: 0, opacity: 0 }}
-                          transition={{ duration: 0.3, ease: "easeOut" }}
-                          className="overflow-hidden"
-                        >
-                          <ul className="space-y-2.5 pt-4">
-                            {job.highlights.map((h, k) => (
-                              <motion.li
-                                key={h}
-                                initial={reduce ? false : { opacity: 0, x: -6 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ duration: 0.25, delay: 0.05 + k * 0.05 }}
-                                className="flex gap-3 text-[13.5px] text-fg-2 leading-[1.7]"
-                              >
-                                <span className="mt-[9px] w-1 h-1 rounded-full shrink-0 bg-subtle" aria-hidden="true" />
-                                {h}
-                              </motion.li>
-                            ))}
-                          </ul>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    {/* Phones get the titles only; the one-line details join from md up */}
+                    <ul className="mt-3 space-y-1 md:space-y-2">
+                      {job.highlights.map((h) => (
+                        <li key={h.title} className="flex gap-2.5">
+                          <span className="mt-[10px] w-2 h-px shrink-0 bg-accent" aria-hidden="true" />
+                          <span className="min-w-0 text-[13.5px] leading-[1.6]">
+                            <span className="text-fg-2">{h.title}</span>
+                            <span className="hidden md:block text-[12.5px] text-subtle">{h.detail}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
 
-                    <div className="flex flex-wrap gap-1.5 mt-3">
+                    {/* Tags: plain spaced words on phones, boxed chips with logos from md up */}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-1.5 mt-3 md:mt-4">
                       {job.skills.map((skill) => {
                         const active = filter === skill;
                         return (
-                          <button
-                            key={skill}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => setFilter(active ? null : skill)}
-                            title={active ? "Clear filter" : `Show roles that used ${skill}`}
-                            className={`${tagClass} cursor-pointer ${
-                              active
-                                ? "border-accent bg-accent text-bg"
-                                : "border-line-strong text-muted hover:text-fg hover:border-fg/40"
-                            }`}
-                          >
-                            {skill}
-                          </button>
+                          <span key={skill} className="inline-flex items-center">
+                            <button
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setFilter(active ? null : skill)}
+                              title={active ? "Clear filter" : `Show roles that used ${skill}`}
+                              className={`inline-flex items-center gap-1.5 text-[11px] font-mono rounded-[3px] transition-colors cursor-pointer md:border md:px-[7px] md:py-[2px] ${
+                                active
+                                  ? "text-accent underline underline-offset-4 md:no-underline md:border-accent md:bg-accent md:text-bg"
+                                  : "text-subtle md:text-muted md:border-line-strong hover:text-fg md:hover:border-fg/40"
+                              }`}
+                            >
+                              <SkillIcon name={skill} className="hidden md:block w-3 h-3" />
+                              {skill}
+                            </button>
+                          </span>
                         );
                       })}
                     </div>
@@ -283,7 +330,7 @@ export default function MyWork() {
                 </li>
               );
             })}
-          </ol>
+          </Timeline>
         </>
       )}
 
@@ -296,9 +343,9 @@ export default function MyWork() {
               onMouseMove={trackSpotlight}
               className="spotlight group relative rounded-lg border border-line p-5 hover:border-line-strong hover:-translate-y-0.5 hover:shadow-sm transition-all duration-300"
             >
-              <div className="flex items-baseline justify-between mb-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-2">
                 <h2 className="text-[15px] font-medium text-fg tracking-[-0.01em]">{project.name}</h2>
-                <span className="text-[11.5px] text-subtle font-mono">
+                <span className="text-[11.5px] text-subtle font-mono whitespace-nowrap">
                   {project.type} · {project.year}
                 </span>
               </div>
@@ -306,6 +353,7 @@ export default function MyWork() {
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {project.skills.map((skill) => (
                   <span key={skill} className={`${tagClass} border-line-strong text-muted`}>
+                    <SkillIcon name={skill} className="w-3 h-3" />
                     {skill}
                   </span>
                 ))}
@@ -341,24 +389,15 @@ export default function MyWork() {
         </div>
       )}
 
-      {/* Education tab */}
-      {tab === "education" && (
-        <ol className="mt-8">
-          {EDUCATION.map((e) => (
-            <li
-              key={e.title}
-              className="py-6 border-t border-line last:border-b flex flex-col gap-2 md:grid md:grid-cols-[180px_1fr] md:gap-x-12"
-            >
-              <span className="text-[12px] text-subtle font-mono leading-[1.5] md:pt-0.5">{e.period}</span>
-              <div>
-                <h2 className="text-[14.5px] md:text-[15px] font-medium text-fg tracking-[-0.01em]">{e.title}</h2>
-                <p className="text-[13.5px] text-muted mt-0.5">{e.place}</p>
-                <p className="text-[13.5px] text-fg-2 leading-[1.7] mt-2">{e.note}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+      {/* Skills tab: focus areas + skill chips (moved here from the home page) */}
+      {tab === "skills" && (
+        <div className="mt-8">
+          <FocusSkills />
+        </div>
       )}
+
+      {/* Education tab: featured degree + program cards */}
+      {tab === "education" && <EducationTab />}
     </div>
   );
 }

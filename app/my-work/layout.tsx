@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Experience",
+  title: "What I do",
   description:
-    "Work experience at PT. Priamanaya Energi (IBM Maximo), Atara SaQT Group (AEON POS), SOFTMEDIA.ID, and Surveyasia.id — plus personal projects and education.",
+    "Focus areas, skills, and work experience at PT. Priamanaya Energi (IBM Maximo), Atara SaQT Group (AEON POS), SOFTMEDIA.ID, and Surveyasia.id — plus personal projects and education.",
 };
 
 export default function MyWorkLayout({ children }: { children: React.ReactNode }) {

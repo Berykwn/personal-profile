@@ -28,6 +28,7 @@ const COMMANDS: Command[] = [
   { id: "about", group: "Pages", label: "About", hint: "/", run: (c) => c.push("/") },
   { id: "work", group: "Pages", label: "Work experience", hint: "/my-work", run: (c) => goHash(c, "/my-work#work") },
   { id: "projects", group: "Pages", label: "Personal projects", hint: "/my-work", run: (c) => goHash(c, "/my-work#projects") },
+  { id: "skills", group: "Pages", label: "Focus areas & skills", hint: "/my-work", run: (c) => goHash(c, "/my-work#skills") },
   { id: "education", group: "Pages", label: "Education", hint: "/my-work", run: (c) => goHash(c, "/my-work#education") },
   { id: "contact", group: "Pages", label: "Contact", hint: "/contact", run: (c) => c.push("/contact") },
   {

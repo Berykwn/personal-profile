@@ -29,7 +29,7 @@ export default function NotFound() {
         <div className="border-t border-line">
           {[
             { href: "/", label: "About", hint: "Who I am" },
-            { href: "/my-work", label: "Experience", hint: "Work, projects, education" },
+            { href: "/my-work", label: "What I do", hint: "Work, projects, skills, education" },
             { href: "/contact", label: "Contact", hint: "Get in touch" },
           ].map(({ href, label, hint }) => (
             <Link

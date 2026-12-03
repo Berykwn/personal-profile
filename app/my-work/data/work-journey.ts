@@ -5,7 +5,8 @@ export const WORKJOURNEY: {
   company: string;
   role: string;
   summary: string;
-  highlights: string[];
+  /** `title` is what people skim (a few words); `detail` shows when the role is opened. */
+  highlights: { title: string; detail: string }[];
   skills: string[];
 }[] = [
   {
@@ -13,12 +14,24 @@ export const WORKJOURNEY: {
     period: ["Feb 2025", "Present"],
     company: "PT. Priamanaya Energi",
     role: "Software Engineer — IBM Maximo",
-    summary: "IBM Maximo customization, integration, and workflow automation in the energy sector.",
+    summary: "IBM Maximo apps and integrations for a power plant.",
     highlights: [
-      "Replaced paper-based reporting at PLTU Keban Agung with an operational reporting app for up to 50 users — automated templates, hierarchical access control, and Excel exports with charts.",
-      "Built a Maximo companion app (React + Express, TypeScript) on MAXREST & OSLC APIs: warehouse staff run stock opname by scanning item QR codes with camera photos; technicians open, close, and update work orders in the field.",
-      "Built an admin workflow override that bypasses approvals or routes a workflow back to any earlier stage, unblocking stalled procurement and maintenance requests.",
-      "Developed custom work order and purchasing modules in Java and SQL DB2, with BIRT reports for management visibility.",
+      {
+        title: "Took plant reporting off paper",
+        detail: "Reporting app at PLTU Keban Agung for up to 50 users — templates, role-based access, Excel exports with charts.",
+      },
+      {
+        title: "QR stock-taking & field work orders",
+        detail: "Maximo companion app (React + Express) on MAXREST & OSLC: scan items for stock opname, manage work orders on site.",
+      },
+      {
+        title: "Unblocked stuck approvals",
+        detail: "Admin override to skip approvals or send a workflow back to any earlier step.",
+      },
+      {
+        title: "Custom Maximo modules",
+        detail: "Work order and purchasing modules in Java + DB2, with BIRT reports for management.",
+      },
     ],
     skills: ["IBM Maximo", "Java", "SQL DB2", "BIRT", "MAXREST", "OSLC", "React", "Express", "TypeScript"],
   },
@@ -27,11 +40,20 @@ export const WORKJOURNEY: {
     period: ["Jun 2024", "Feb 2025"],
     company: "Atara SaQT Group",
     role: "Software Engineer",
-    summary: "Enterprise POS systems used across AEON outlets in Malaysia.",
+    summary: "POS systems used across AEON outlets in Malaysia.",
     highlights: [
-      "Developed cashier-operated and self-checkout POS for faster, more reliable transactions.",
-      "Built Laravel APIs integrated with Angular/Ionic interfaces for promotions, vouchers, and event features that drive engagement and sales.",
-      "Replaced manual reporting with automated, highly detailed transaction reports — real-time insight for operations and management.",
+      {
+        title: "Cashier & self-checkout POS",
+        detail: "Faster, more reliable transactions at the till and at self-service kiosks.",
+      },
+      {
+        title: "Promos, vouchers & events",
+        detail: "Laravel APIs behind Angular/Ionic screens.",
+      },
+      {
+        title: "Automated sales reports",
+        detail: "Detailed transaction reports in real time, replacing manual reporting.",
+      },
     ],
     skills: ["Laravel", "PHP", "Angular", "Ionic", "TypeScript", "MySQL"],
   },
@@ -40,11 +62,20 @@ export const WORKJOURNEY: {
     period: ["Aug 2024", "Jan 2025"],
     company: "SOFTMEDIA.ID",
     role: "Frontend Developer — Freelance",
-    summary: "Frontend revamp of a US-based auction platform.",
+    summary: "Frontend revamp of a US auction platform.",
     highlights: [
-      "Refactored and redesigned nearly 30 pages with Next.js and Mantine UI into a fresher, fully responsive interface.",
-      "Revamped auction interactions and implemented multi-store checkout for seamless multi-vendor transactions.",
-      "Resolved frontend bugs across core user flows, improving stability and user experience.",
+      {
+        title: "~30 pages redesigned",
+        detail: "Rebuilt with Next.js and Mantine UI, fully responsive.",
+      },
+      {
+        title: "Multi-store checkout",
+        detail: "One checkout across vendors, plus revamped auction interactions.",
+      },
+      {
+        title: "Fixed core-flow bugs",
+        detail: "A more stable buying experience.",
+      },
     ],
     skills: ["Next.js", "React", "Mantine UI"],
   },
@@ -53,11 +84,20 @@ export const WORKJOURNEY: {
     period: ["Aug 2022", "Jan 2023"],
     company: "PT. Citiasia Internasional (Surveyasia.id)",
     role: "Fullstack Developer — Intern",
-    summary: "Modernized a survey platform's frontend and APIs.",
+    summary: "Modernized a survey platform.",
     highlights: [
-      "Migrated the login and dashboard modules from Blade to Vue.js, independently choosing Laravel Mix to modernize the build.",
-      "Integrated SurveyJS to replace the existing survey flow with dynamic, interactive surveys.",
-      "Built supporting RESTful APIs in Laravel.",
+      {
+        title: "Blade → Vue.js migration",
+        detail: "Login and dashboard modules, with Laravel Mix for the build.",
+      },
+      {
+        title: "Dynamic surveys",
+        detail: "SurveyJS replaced the old survey flow.",
+      },
+      {
+        title: "Laravel REST APIs",
+        detail: "Backing the new frontend.",
+      },
     ],
     skills: ["Vue.js", "Laravel", "Laravel Mix", "SurveyJS", "RESTful APIs"],
   },
