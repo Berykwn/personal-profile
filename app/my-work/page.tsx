@@ -11,6 +11,7 @@ import Stats from "../components/stats";
 import FocusSkills, { SKILL_COUNT } from "../components/focus-skills";
 import SkillIcon from "../components/skill-icon";
 import EducationTab from "./education-tab";
+import ProjectGallery from "../components/project-gallery";
 
 const TABS = ["work", "projects", "skills", "education"] as const;
 const COUNTS: Record<(typeof TABS)[number], number> = {
@@ -350,6 +351,11 @@ export default function MyWork() {
                 </span>
               </div>
               <p className="text-[13.5px] text-muted leading-[1.7] mb-3">{project.description}</p>
+              {project.gallery && (
+                <div className="mb-4">
+                  <ProjectGallery slides={project.gallery} name={project.name} />
+                </div>
+              )}
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {project.skills.map((skill) => (
                   <span key={skill} className={`${tagClass} border-line-strong text-muted`}>

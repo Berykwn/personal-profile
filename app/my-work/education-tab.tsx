@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EDUCATION, type Education } from "./data/education";
 import { trackSpotlight } from "../components/spotlight";
 import { hashLink } from "../components/ui";
+import CertThumb from "../components/cert-thumb";
 
 /** "2019 – 2023 · Degree" — when and what kind, in one quiet line. */
 function Meta({ e }: { e: Education }) {
@@ -47,15 +48,15 @@ export default function EducationTab() {
         {degree.during && (
           <div className="mt-5 pt-4 border-t border-line">
             <p className="text-[11px] text-subtle font-mono uppercase tracking-[0.1em] mb-2.5">During the degree</p>
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {degree.during.map((d) => (
-                <li key={d.title} className="flex gap-2.5 text-[13.5px] leading-[1.6]">
+                <li key={d.title} className="flex items-start gap-2.5 text-[13.5px] leading-[1.6]">
                   <span className="mt-[10px] w-2 h-px shrink-0 bg-accent" aria-hidden="true" />
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="text-fg-2">{d.title}</span>
                     <span className="text-muted"> — {d.place}</span>
                     <span className="block text-[12px] font-mono text-subtle">
-                      {d.kind}
+                      {d.period} <span className="text-faint">·</span> {d.kind}
                       {d.href && (
                         <>
                           {" "}
@@ -67,6 +68,7 @@ export default function EducationTab() {
                       )}
                     </span>
                   </span>
+                  {d.cert && <CertThumb src={d.cert} label={`${d.title} — ${d.place}`} />}
                 </li>
               ))}
             </ul>
@@ -89,6 +91,12 @@ export default function EducationTab() {
                   <Meta e={e} />
                 </div>
                 <p className="text-[13px] text-muted leading-[1.65] mt-3">{e.note}</p>
+                {/* A button can't sit inside a link, so certificates only show on non-link cards */}
+                {e.cert && !e.href && (
+                  <div className="mt-auto pt-4">
+                    <CertThumb src={e.cert} label={`${e.title} — ${e.place}`} />
+                  </div>
+                )}
                 {e.href && (
                   <span className="mt-auto pt-3 text-[12px] font-mono text-accent">
                     See the role{" "}
